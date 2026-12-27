@@ -1,14 +1,17 @@
-// The flow: a profile in, then your 10. Matching runs in the browser; sign-in, free AI and own keys come next.
+// The flow: a profile in, then your 10. Matching runs in the browser; signing in only unlocks the free AI allowance.
 import { useEffect, useState } from 'react'
 import type { Quest } from './quest.ts'
 import { Intake } from './Intake.tsx'
 import { Results, type Profile } from './Results.tsx'
 import { REPO } from './QuestCard.tsx'
+import { Account, useMe, useSignInNotice } from './account.tsx'
 
 export default function App() {
   const [quests, setQuests] = useState<Quest[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(null)
+  const [me, setMe] = useMe()
+  const notice = useSignInNotice()
   // shortcut: one catalog.json with every field (~9 KB a quest); split into a match index and per-quest files past ~1 MB
   useEffect(() => {
     fetch('/catalog.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(setQuests, () => setFailed(true))
@@ -24,11 +27,13 @@ export default function App() {
         </a>
         <nav className="nav">
           <a href={`${REPO}/tree/main/quests`}>Quest library</a>
-          <a href={REPO}>GitHub</a>
+          <a className="repo" href={REPO}>Source</a>
+          <Account me={me} onChange={setMe} />
         </nav>
       </header>
 
       <main>
+        {notice && <p className="note page-note" role="status">{notice}</p>}
         {failed && <p className="note page-note" role="alert">The quest library didn't load. Reload the page to try again.</p>}
         {!profile && <Intake quests={quests} onProfile={p => { setProfile(p); scrollTo(0, 0) }} />}
         {profile && (quests

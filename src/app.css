@@ -60,9 +60,48 @@ mark {
 .top { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 32px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; color: var(--text); font-size: 17px; font-weight: 600; text-decoration: none; }
 .brand-mark { fill: var(--mark); }
-.nav { display: flex; gap: 24px; font-size: 14px; }
+.nav { display: flex; align-items: center; gap: 24px; font-size: 14px; }
 .nav a { color: var(--text-2); text-decoration: none; transition: color 150ms var(--ease); }
 .nav a:hover { color: var(--text); }
+.nav .signin, .account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease);
+}
+.nav .signin:hover, .account-btn:hover { border-color: var(--text-3); color: var(--text); }
+.account-btn { font-variant-numeric: tabular-nums; anchor-name: --account; }
+.account-btn .icon { color: var(--text-3); }
+/* Fixed under the header; where anchor positioning exists, it lines up with the button instead. */
+.account-menu {
+  position: fixed;
+  inset: 56px 32px auto auto;
+  width: 288px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: var(--lift);
+  font-size: 14px;
+}
+@supports (anchor-name: --a) {
+  .account-menu { position-anchor: --account; inset: auto; top: calc(anchor(bottom) + 8px); right: anchor(right); }
+}
+.account-menu p + p { margin-top: 8px; }
+.account-menu .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.account-menu .actions .small { flex-basis: 100%; }
+.textlink.quiet { color: var(--text-3); }
+.danger { height: 32px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--bad); color: var(--card); font-size: 13px; font-weight: 500; cursor: pointer; }
 .foot { display: grid; gap: 4px; padding: 32px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 13px; }
 .foot a { color: var(--text-2); }
 .page-note { max-width: 640px; margin: 48px auto; }
@@ -285,6 +324,9 @@ textarea.field { resize: vertical; }
   .foot { padding: 24px 16px; }
 }
 @media (max-width: 520px) {
+  .nav { gap: 16px; }
+  .nav .repo { display: none; }
+  .account-menu { inset: 56px 16px auto 16px; width: auto; }
   .quest > summary, .sample-card { grid-template-columns: 24px minmax(0, 1fr) 16px; gap: 12px; padding: 16px; }
   .sample-card { grid-template-columns: 24px minmax(0, 1fr); }
   .row { flex-direction: column; }

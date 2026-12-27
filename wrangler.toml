@@ -1,0 +1,24 @@
+# One Cloudflare origin on the free plan: the built app from ./dist, and the Worker for /auth/* and /api/* (plan: Architecture).
+name = "app"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+# E25: OAuth callbacks match one address, so version preview URLs stay off.
+preview_urls = false
+
+[assets]
+directory = "./dist"
+not_found_handling = "single-page-application"
+run_worker_first = ["/auth/*", "/api/*"]
+
+# Created on the first deploy (no id needed). Holds a scrambled member id and daily counts only (E29).
+[[d1_databases]]
+binding = "DB"
+database_name = "sidequest"
+migrations_dir = "migrations"
+
+# Secrets, set with `wrangler secret put` in production and in .dev.vars locally: GITHUB_CLIENT_SECRET, SESSION_SECRET.
+[vars]
+APP_ORIGIN = "https://app.sidequest10.workers.dev"
+GITHUB_CLIENT_ID = ""
+QUOTA_TOKENS = "12000"

@@ -16,8 +16,11 @@ Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outsk
 npm install
 npm test             # schema and lint rules
 npm run lint:quests  # check every quest
-npm run dev
+npm run dev          # the app with hot reload (matching only)
+npm run dev:worker   # the full stack on http://127.0.0.1:8787, with GitHub sign-in
 ```
+
+For sign-in locally, register a GitHub OAuth app with the callback URL `http://127.0.0.1:8787/auth/github/callback`, then copy `.dev.vars.example` to `.dev.vars` and fill in its client ID and secret.
 
 Add a quest: copy `quests/_template.md` to `quests/<field>/<id>.md`, fill it from public evidence, and run `npm run lint:quests`.
 
