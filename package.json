@@ -1,0 +1,30 @@
+{
+  "name": "sidequest",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Find your 10 side quests: drop your LinkedIn PDF, get 10 low-capital AI-era businesses you're unfairly qualified to start, each with its evidence.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/build-catalog.ts && vite build",
+    "lint:quests": "node scripts/build-catalog.ts --check",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}
