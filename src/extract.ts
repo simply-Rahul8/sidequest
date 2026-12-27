@@ -29,12 +29,17 @@ function dropContact(side: Line[]): Line[] {
   return [...side.slice(0, start), ...(next < 0 ? [] : side.slice(next))]
 }
 
-// A blank line before headings (bigger text) and after wide gaps, so sections stay readable
+// A blank line before headings (bigger text) and after wide gaps, so sections stay readable. A hyphenated word the
+// PDF wrapped ("full-" then "stack") is joined back onto one line with its hyphen, so no letters are lost (E1).
 function column(ls: Line[]): string[] {
-  return ls.flatMap((l, i) => {
+  const out: string[] = []
+  ls.forEach((l, i) => {
     const prev = ls[i - 1]
-    return prev && (prev.y - l.y > prev.size * 1.85 || l.size > prev.size) ? ['', l.text] : [l.text]
+    if (prev && (prev.y - l.y > prev.size * 1.85 || l.size > prev.size)) out.push('', l.text)
+    else if (prev && /[a-z]-$/i.test(out[out.length - 1]) && /^[a-z]/.test(l.text)) out[out.length - 1] += l.text
+    else out.push(l.text)
   })
+  return out
 }
 
 export function layout(pages: Page[]): string {

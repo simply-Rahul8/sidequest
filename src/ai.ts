@@ -8,11 +8,15 @@ export type AiOutcome =
 
 const MAX = 8000
 // E7: very long profiles keep their top (headline, about, recent roles) and their end (the PDF's sidebar of skills).
-export const trim = (text: string) => (text.length <= MAX ? text : `${text.slice(0, MAX - 2100)}\n…\n${text.slice(-2000)}`)
+export const trim = (text: string, max = MAX) => (text.length <= max ? text : `${text.slice(0, max - 2100)}\n…\n${text.slice(-2000)}`)
+// What every AI path sends: the free pool, the member's own key and copy-prompt.
+export const prepare = (profile: string) => {
+  const r = redact(profile)
+  return { sent: trim(r.text.trim()), removed: r.removed }
+}
 
 export async function personalize(profile: string, candidates: string[]): Promise<AiOutcome> {
-  const redacted = redact(profile)
-  const sent = trim(redacted.text.trim())
+  const { sent, removed } = prepare(profile)
   try {
     const res = await fetch('/api/ai/personalize', {
       method: 'POST',
@@ -20,7 +24,7 @@ export async function personalize(profile: string, candidates: string[]): Promis
       body: JSON.stringify({ text: sent, candidates }),
     })
     const body = await res.json()
-    if (res.ok) return { ok: true, ...body, sent, removed: redacted.removed }
+    if (res.ok) return { ok: true, ...body, sent, removed }
     if (res.status === 401) return { ok: false, error: 'signin' }
     return { ok: false, error: body?.error === 'allowance' || body?.error === 'pool' ? body.error : 'failed' }
   } catch {

@@ -3,4 +3,7 @@ dist/
 .wrangler/
 .dev.vars
 public/catalog.json
+public/catalog-ai.json
+linkcheck.md
+my10/
 *.log

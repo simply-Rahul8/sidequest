@@ -33,4 +33,10 @@ describe('layout (E1)', () => {
     expect(layout(pages)).toBe('Asha Example\n\nTop Skills\nExcel')
     expect(layout([{ width: 612, items: [item('Asha Example', 223.6, 726, 26)] }])).toBe('Asha Example')
   })
+
+  it('joins a hyphenated word the PDF wrapped, keeping its hyphen, but not a line that starts a new name', () => {
+    const lines = ['I build full-', 'stack tools for CA firms and', 'clinics. Ask me about GST-', 'Tally sync.']
+    const pages = [{ width: 612, items: lines.map((s, i) => item(s, 223.6, 612 - i * 18, 12)) }]
+    expect(layout(pages)).toBe('I build full-stack tools for CA firms and\nclinics. Ask me about GST-\nTally sync.')
+  })
 })

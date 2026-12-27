@@ -2,9 +2,11 @@
 import { useEffect, useState } from 'react'
 import type { Quest } from './quest.ts'
 import { Intake } from './Intake.tsx'
-import { Results, type Profile } from './Results.tsx'
+import { Results, SAVED_AI, type Profile } from './Results.tsx'
 import { REPO } from './QuestCard.tsx'
 import { Account, useMe, useSignInNotice } from './account.tsx'
+import { sharedBy, sharedIds } from './share.ts'
+import { Shared } from './Shared.tsx'
 
 // E37: the profile survives the sign-in round trip and a reload, in this tab only; it never leaves the device.
 const SAVED = 'sq_profile'
@@ -16,8 +18,23 @@ export default function App() {
   const [quests, setQuests] = useState<Quest[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(saved)
+  const [shared, setShared] = useState(() => sharedIds(location.hash))
+  const own = () => { history.replaceState(null, '', location.pathname); setShared(null); scrollTo(0, 0) }
+  // Opening another shared link in this tab changes only the hash.
   useEffect(() => {
-    try { if (profile) sessionStorage.setItem(SAVED, JSON.stringify(profile)); else sessionStorage.removeItem(SAVED) } catch { /* private mode */ }
+    const read = () => {
+      const ids = sharedIds(location.hash)
+      setShared(ids)
+      if (ids) scrollTo(0, 0)
+    }
+    addEventListener('hashchange', read)
+    return () => removeEventListener('hashchange', read)
+  }, [])
+  useEffect(() => {
+    try {
+      if (profile) sessionStorage.setItem(SAVED, JSON.stringify(profile))
+      else { sessionStorage.removeItem(SAVED); sessionStorage.removeItem(SAVED_AI) } // Start over forgets the AI ranking too
+    } catch { /* private mode */ }
   }, [profile])
   const [me, setMe] = useMe()
   const notice = useSignInNotice()
@@ -25,7 +42,7 @@ export default function App() {
   useEffect(() => {
     fetch('/catalog.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(setQuests, () => setFailed(true))
   }, [])
-  const reset = () => { setProfile(null); scrollTo(0, 0) }
+  const reset = () => { setProfile(null); own() }
 
   return (
     <>
@@ -44,8 +61,9 @@ export default function App() {
       <main>
         {notice && <p className="note page-note" role="status">{notice}</p>}
         {failed && <p className="note page-note" role="alert">The quest library didn't load. Reload the page to try again.</p>}
-        {!profile && <Intake quests={quests} onProfile={p => { setProfile(p); scrollTo(0, 0) }} />}
-        {profile && (quests
+        {shared && quests && <Shared quests={shared.flatMap(id => quests.find(q => q.id === id) ?? [])} by={sharedBy(location.hash)} onOwn={own} />}
+        {!shared && !profile && <Intake quests={quests} onProfile={p => { setProfile(p); scrollTo(0, 0) }} />}
+        {!shared && profile && (quests
           ? <Results quests={quests} profile={profile} onReset={reset} me={me} onMe={setMe} />
           : <p className="note page-note">Loading the quest library…</p>)}
       </main>
@@ -53,7 +71,7 @@ export default function App() {
       <footer className="foot">
         <p>Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outskill, GrowthSchool or Find My 10.</p>
         <p>Prices are estimates and the evidence is dated. This is not financial advice, so check the figures before you spend money.</p>
-        <p>Quests: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code: MIT · <a href={REPO}>Source on GitHub</a></p>
+        <p>Quests: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code: MIT · <a href={REPO}>Source on GitHub</a> · <a href={`${REPO}/blob/main/PRIVACY.md`}>Privacy</a></p>
       </footer>
     </>
   )

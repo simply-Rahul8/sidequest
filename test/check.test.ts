@@ -45,6 +45,27 @@ describe('check (E20, E38, E39)', () => {
     expect(out?.dropped).toBe(4)
   })
 
+  // E39: how chatbots really answer when the prompt is pasted in.
+  const ids = ['gst-desk', 'reels-studio', 'clinic-desk']
+  const messy: [string, string, string[]][] = [
+    ['code fences', '```json\n{"who": "x", "picks": [{"n": 1, "fit": "good", "why": []}]}\n```', ['gst-desk']],
+    ['prose around it', 'Sure! Here are your picks:\n{"who": "x", "picks": [{"n": 2, "fit": "good", "why": []}]}\nWant more detail?', ['reels-studio']],
+    ['trailing commas', '{"who": "x", "picks": [{"n": 1, "fit": "good", "why": [],}, {"n": 3, "fit": "good", "why": [],},],}', ['gst-desk', 'clinic-desk']],
+    ['typographic quotes', '{“who”: “x”, “picks”: [{“n”: 3, “fit”: “good”, “why”: []}]}', ['clinic-desk']],
+    ['numbers as text', '{"picks": [{"n": "#2", "fit": "Strong", "why": []}, {"n": "1", "fit": "good", "why": []}]}', ['reels-studio', 'gst-desk']],
+    ['a cut-off pick', '{"who": "x", "picks": [{"n": 1, "fit": "good", "why": []}, {"n": 2, "fit": "go', ['gst-desk']],
+    ['a cut-off reason', '{"picks": [{"n": 3, "fit": "good", "why": [{"point": "GST work", "quote": "GST returns and Tally"}, {"point": "Tal', ['clinic-desk']],
+    ['quote marks inside a quote', '{"picks": [{"n": 1, "fit": "good", "why": [{"point": "Tally work", "quote": "“GST returns and Tally”"}]}]}', ['gst-desk']],
+  ]
+  it.each(messy)('reads a pasted answer with %s', (_, reply, expected) => {
+    expect(check(reply, ids, profile)?.picks.map(p => p.id)).toEqual(expected)
+  })
+
+  it('keeps what a cut-off answer finished, and fits written in capitals', () => {
+    expect(check(messy[6][1], ids, profile)?.picks[0].why).toEqual([{ point: 'GST work', quote: 'GST returns and Tally' }])
+    expect(check(messy[4][1], ids, profile)?.picks[0].fit).toBe('strong')
+  })
+
   it('reads JSON wrapped in prose or code fences, and gives up on anything else', () => {
     const reply = 'Here you go:\n```json\n{"who": "You know GST.", "picks": [{"n": 2, "fit": "good", "why": []}]}\n```'
     expect(check(reply, ['a', 'b'], profile)).toEqual({ who: 'You know GST.', picks: [{ id: 'b', fit: 'good', why: [] }], dropped: 0 })

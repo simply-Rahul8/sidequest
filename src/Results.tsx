@@ -3,9 +3,11 @@
 import { useMemo, useState } from 'react'
 import { guessLevel, guessRegion, pick, rank, type Chips, type Match } from './match.ts'
 import type { Quest } from './quest.ts'
-import { nonLatinShare } from './format.ts'
+import { IST, nonLatinShare } from './format.ts'
 import { personalize, type AiError } from './ai.ts'
-import { check, type AiPick } from './check.ts'
+import { check, type AiPick, type Checked } from './check.ts'
+import { OwnAi, type OwnMode, type Via } from './OwnAi.tsx'
+import { ShareTen } from './ShareTen.tsx'
 import type { Me } from './account.tsx'
 import { Excerpt, QuestCard } from './QuestCard.tsx'
 import { Icon, Questions, Segmented, narrow } from './ui.tsx'
@@ -14,8 +16,6 @@ export type Profile = { text: string; source: 'pdf' | 'export' | 'paste' | 'ask'
 
 const LEVEL = { 1: 'No-code', 2: 'Automations', 3: 'Code' }
 const SOURCE = { pdf: 'From your PDF', export: 'From your data export', paste: 'Pasted text', ask: 'Your answers' }
-// A profile that doesn't name a place still gets Indian prices first when the browser is set to Indian time.
-const IST = ['Asia/Kolkata', 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone)
 const RELAXED: Record<string, (c: Chips) => string> = {
   hours: c => `fit ${c.hours} hours a week`,
   budget: c => `start under $${c.budget_usd}`,
@@ -23,7 +23,15 @@ const RELAXED: Record<string, (c: Chips) => string> = {
   keep_job: () => 'can start while you keep your job',
 }
 
-type Personal = { key: string; who: string; picks: AiPick[]; model: string; removed: number }
+type Personal = { key: string; who: string; picks: AiPick[]; model: string; removed: number; via?: Via }
+// E40: a paid AI ranking stays in this tab, so a reload or a look at the keyword ranking doesn't cost another run.
+export const SAVED_AI = 'sq_ai'
+const savedAi = (): Personal | null => {
+  try {
+    const p = JSON.parse(sessionStorage.getItem(SAVED_AI) ?? 'null')
+    return Array.isArray(p?.picks) && p.picks.every((x: AiPick) => typeof x?.id === 'string' && Array.isArray(x.why)) ? p : null
+  } catch { return null }
+}
 
 export function Results({ quests, profile, onReset, me, onMe }: {
   quests: Quest[]; profile: Profile; onReset: () => void; me: Me | null; onMe: (me: Me) => void
@@ -55,30 +63,53 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const card = (m: Match, n: number, ai?: AiPick) => <QuestCard key={m.quest.id} m={m} n={n} region={region} text={text} ai={ai} />
 
   // A personalized list belongs to the text and settings it was made from; change either and the keyword list returns.
-  const [personal, setPersonal] = useState<Personal | null>(null)
+  const [personal, setPersonal] = useState<Personal | null>(savedAi)
+  const [keywordView, setKeywordView] = useState(false)
+  const [rerun, setRerun] = useState(false)
+  const [ownAi, setOwnAi] = useState<OwnMode | null>(null)
+  const [sharing, setSharing] = useState(false)
   const [aiState, setAiState] = useState<'' | 'running' | AiError>('')
   const key = JSON.stringify([text, chips])
-  const ai = personal?.key === key ? personal : null
-  const canAi = !!me && (me.signedIn || me.signInEnabled)
+  const made = personal?.key === key ? personal : null
+  const ai = keywordView ? null : made
+  const canAi = !!me?.ai && (me.signedIn || me.signInEnabled)
   const refill = me?.signedIn ? new Date(me.refillsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '5:30 AM'
   const estimate = Math.round(((Math.min(text.length, 8000) + 20 * 220 + 900) / 3 + 1200) / 100) * 100
+
+  // Every AI path re-ranks the same shortlist: the ten shown, then the next best, 20 at most.
+  const shortlist = [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()].slice(0, 20)
+  function finish(c: Checked, model: string, via: Via, removed: number) {
+    const result = { key, who: c.who, picks: c.picks, model, removed, via }
+    setPersonal(result)
+    try { sessionStorage.setItem(SAVED_AI, JSON.stringify(result)) } catch { /* private mode */ }
+    setKeywordView(false)
+    setRerun(false)
+    setOwnAi(null)
+    setAiState('')
+  }
 
   async function runAi() {
     if (!me?.signedIn) return setAiState('signin')
     setAiState('running')
-    const shortlist = [...new Set([...picks, ...pool].map(m => m.quest.id))].slice(0, 20)
-    const out = await personalize(text, shortlist)
+    const out = await personalize(text, shortlist.map(q => q.id))
     if (!out.ok) return setAiState(out.error)
     onMe({ ...me, tokensLeft: out.tokensLeft })
     const checked = check(out.result, out.candidates, out.sent)
     if (!checked?.picks.length) return setAiState('failed')
-    setPersonal({ key, who: checked.who, picks: checked.picks, model: out.model.split('/').pop() ?? out.model, removed: out.removed })
-    setAiState('')
+    finish(checked, out.model.split('/').pop() ?? out.model, 'free', out.removed)
   }
+  const yourKey = <button type="button" className="textlink" onClick={() => setOwnAi('key')}>your own key</button>
+  const anyChatbot = <button type="button" className="textlink" onClick={() => setOwnAi('paste')}>any chatbot</button>
 
   const byId = new Map(ranked.map(m => [m.quest.id, m]))
-  const aiList = ai ? ai.picks.map(p => ({ ...byId.get(p.id)!, stretch: byId.get(p.id)!.quest.level > (chips.level ?? 1) })) : []
+  // A ranking saved before a catalog update can name a quest that is gone, so unknown ids are skipped.
+  const aiList = (ai?.picks ?? []).flatMap(p => {
+    const m = byId.get(p.id)
+    return m ? [{ m: { ...m, stretch: m.quest.level > (chips.level ?? 1) }, p }] : []
+  })
   const fill = ai ? picks.filter(m => !ai.picks.some(p => p.id === m.quest.id)).slice(0, Math.max(0, 10 - aiList.length)) : []
+  // What's on screen, in order, is what gets shared.
+  const shown = ai ? [...aiList.map(x => x.m.quest), ...fill.map(m => m.quest)] : picks.map(m => m.quest)
 
   return (
     <div className="results">
@@ -128,10 +159,14 @@ export function Results({ quests, profile, onReset, me, onMe }: {
         <header className="list-head">
           <div className="title-row">
             <h1 id="list-title">Your 10 side quests</h1>
-            <button type="button" className="textlink" onClick={onReset}>Start over</button>
+            <span className="title-actions">
+              <button type="button" className="textlink" onClick={() => setSharing(!sharing)} aria-expanded={sharing}>Share</button>
+              <button type="button" className="textlink" onClick={onReset}>Start over</button>
+            </span>
           </div>
           <p>Ranked by the roles, industries and skills your profile shares with each quest. Open one for its evidence, costs and first week.</p>
         </header>
+        {sharing && <ShareTen ids={shown.map(q => q.id)} titles={shown.map(q => q.title)} onClose={() => setSharing(false)} />}
         {nonLatinShare(text) > 0.3 && (
           <p className="note">Free matching reads English best, so phrases in other languages can be missed. Adding a few details in English helps.</p>
         )}
@@ -147,44 +182,79 @@ export function Results({ quests, profile, onReset, me, onMe }: {
           </p>
         )}
 
-        {canAi && !ai && (
+        {made && keywordView && !rerun && (
           <div className="ai-bar">
-            <button type="button" className="secondary" onClick={runAi} disabled={aiState === 'running'}>
-              {aiState === 'running' ? 'Personalizing…' : 'Personalize with AI'}
-            </button>
-            <p className="small">
-              Re-ranks your shortlist with reasons quoted from your profile. Free with GitHub sign-in; a run uses about{' '}
-              {estimate.toLocaleString('en-IN')} of your daily tokens. Contact details are removed before anything is sent.
-            </p>
+            <button type="button" className="secondary" onClick={() => setKeywordView(false)}>Show the AI ranking</button>
+            <p className="small">You're looking at the keyword ranking. Your AI ranking stays in this tab until you close it.</p>
+          </div>
+        )}
+        {(!made || rerun) && (
+          <div className="ai-bar">
+            {canAi ? (
+              <>
+                <button type="button" className="secondary" onClick={runAi} disabled={aiState === 'running'}>
+                  {aiState === 'running' ? 'Personalizing…' : 'Personalize with AI'}
+                </button>
+                <p className="small">
+                  Re-ranks your shortlist with reasons quoted from your profile. Free with GitHub sign-in; a run uses about{' '}
+                  {estimate.toLocaleString('en-IN')} of your daily tokens. Or use {yourKey} or {anyChatbot}. Contact details are
+                  removed before anything is sent.
+                </p>
+              </>
+            ) : (
+              <>
+                <button type="button" className="secondary" onClick={() => setOwnAi('key')}>Personalize with your AI</button>
+                <p className="small">
+                  Re-ranks your shortlist with reasons quoted from your profile, using your own Claude, OpenAI or Gemini key, or{' '}
+                  {anyChatbot}. Contact details are removed first.
+                </p>
+              </>
+            )}
           </div>
         )}
         {aiState === 'signin' && (
-          <p className="note" role="status">Sign in with GitHub for a free AI run; your keyword matches stay as they are. <a href="/auth/github">Sign in with GitHub</a></p>
+          <p className="note" role="status">
+            Sign in with GitHub for a free AI run, or use {yourKey} or {anyChatbot}. Your keyword matches stay as they are.{' '}
+            <a href="/auth/github">Sign in with GitHub</a>
+          </p>
         )}
         {aiState === 'allowance' && (
           <p className="note" role="status">
             {me?.signedIn && me.tokensLeft > 0
               ? `You have ${me.tokensLeft.toLocaleString('en-IN')} free AI tokens left today, not enough for another run.`
               : "You've used today's free AI tokens."}{' '}
-            They refill at {refill}.
+            They refill at {refill}. Until then, use {yourKey} or {anyChatbot}.
           </p>
         )}
-        {aiState === 'pool' && <p className="note" role="status">Today's shared free AI pool is used up. It refills at {refill}.</p>}
-        {aiState === 'failed' && (
-          <p className="note" role="status">The free AI didn't return a usable answer this time. Your keyword matches are unchanged; try again in a minute.</p>
+        {aiState === 'pool' && (
+          <p className="note" role="status">Today's shared free AI pool is used up. It refills at {refill}. Until then, use {yourKey} or {anyChatbot}.</p>
         )}
+        {aiState === 'failed' && (
+          <p className="note" role="status">
+            The free AI didn't return a usable answer this time. Your keyword matches are unchanged; try again in a minute, or use {yourKey} or{' '}
+            {anyChatbot}.
+          </p>
+        )}
+        {ownAi && <OwnAi mode={ownAi} onMode={setOwnAi} text={text} quests={shortlist} onDone={finish} />}
 
         {ai ? (
           <>
             <div className="ai-done" role="status">
               {ai.who && <p className="who">{ai.who}</p>}
               <p className="small">
-                Ranked by {ai.model} on the free AI pool{ai.removed > 0 && `, after removing ${ai.removed} contact detail${ai.removed > 1 ? 's' : ''}`}.
+                {ai.via === 'paste' ? "Ranked from your chatbot's answer" : ai.via === 'key' ? `Ranked by ${ai.model} with your key` : `Ranked by ${ai.model} on the free AI pool`}
+                {ai.removed > 0 && `, after removing ${ai.removed} contact detail${ai.removed > 1 ? 's' : ''}`}.
                 Every reason quotes your profile; reasons whose quote we couldn't find there were left out.{' '}
-                <button type="button" className="textlink" onClick={() => setPersonal(null)}>Show the keyword ranking</button>
+                <button type="button" className="textlink" onClick={() => setKeywordView(true)}>Show the keyword ranking</button>
+                {!rerun && (
+                  <>
+                    {' · '}
+                    <button type="button" className="textlink" onClick={() => setRerun(true)}>Run again</button>
+                  </>
+                )}
               </p>
             </div>
-            <ol className="quests">{aiList.map((m, i) => card(m, i + 1, ai.picks[i]))}</ol>
+            <ol className="quests">{aiList.map(({ m, p }, i) => card(m, i + 1, p))}</ol>
             {fill.length > 0 && (
               <>
                 <div className="divider">

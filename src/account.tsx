@@ -1,8 +1,11 @@
 // Sign-in and the free AI allowance, in the header. Everything else works signed out (E31).
 import { useEffect, useState } from 'react'
 import { Icon } from './ui.tsx'
+import { REPO } from './QuestCard.tsx'
 
-export type Me = { signedIn: false; signInEnabled: boolean } | { signedIn: true; quota: number; tokensLeft: number; refillsAt: string }
+export type Me =
+  | { signedIn: false; signInEnabled: boolean; ai: boolean }
+  | { signedIn: true; ai: boolean; quota: number; tokensLeft: number; refillsAt: string }
 
 const NOTICE: Record<string, string> = {
   cancelled: 'Sign-in was cancelled.',
@@ -32,9 +35,10 @@ const tokens = (n: number) => n.toLocaleString('en-IN')
 export function Account({ me, onChange }: { me: Me | null; onChange: (me: Me) => void }) {
   const [confirming, setConfirming] = useState(false)
   if (!me) return null
-  if (!me.signedIn) return me.signInEnabled ? <a className="signin" href="/auth/github">Sign in with GitHub</a> : null
+  // Sign-in only unlocks the free AI, so it is offered only while the free AI is on.
+  if (!me.signedIn) return me.signInEnabled && me.ai ? <a className="signin" href="/auth/github">Sign in with GitHub</a> : null
   const post = (path: string) =>
-    fetch(path, { method: 'POST' }).then(r => r.ok && onChange({ signedIn: false, signInEnabled: true }), () => {})
+    fetch(path, { method: 'POST' }).then(r => r.ok && onChange({ signedIn: false, signInEnabled: true, ai: me.ai }), () => {})
   const refill = new Date(me.refillsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
   return (
     <>
@@ -43,7 +47,7 @@ export function Account({ me, onChange }: { me: Me | null; onChange: (me: Me) =>
       </button>
       <div id="account-menu" className="account-menu" popover="auto">
         <p>Signed in with GitHub. {tokens(me.tokensLeft)} of {tokens(me.quota)} free AI tokens left today; they refill at {refill}.</p>
-        <p className="small">We keep a scrambled ID and today's token count, nothing else.</p>
+        <p className="small">We keep a scrambled ID and today's token count, nothing else. <a href={`${REPO}/blob/main/PRIVACY.md`}>Privacy</a></p>
         {confirming ? (
           <div className="actions">
             <p className="small">This deletes your token counts and signs you out.</p>

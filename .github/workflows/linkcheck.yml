@@ -1,0 +1,33 @@
+name: linkcheck
+
+# E46: every Monday, re-open each quest's source links and keep one issue listing the ones that look gone.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: links
+        run: node scripts/check-links.ts
+      - name: Open or update the evidence issue
+        if: steps.links.outputs.broken != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create evidence --color FBCA04 --description "Evidence links to re-check" 2>/dev/null || true
+          n=$(gh issue list --label evidence --state open --json number --jq '.[0].number')
+          if [ -n "$n" ]; then gh issue comment "$n" --body-file linkcheck.md
+          else gh issue create --title "Evidence links to re-check" --label evidence --body-file linkcheck.md; fi

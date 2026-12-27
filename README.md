@@ -6,9 +6,12 @@
 
 - **Open quest library.** `quests/` holds every quest as Markdown you can read, reuse (CC BY 4.0) and improve.
 - **Evidence first.** Each quest cites at least two dated public signals, such as ads running, real prices or job posts.
-- **No funnel.** Matching runs in your browser. Free AI runs need only a GitHub/Google sign-in, and we store a scrambled ID and a token count, nothing else.
+- **No funnel.** Matching runs in your browser. Free AI runs need only a GitHub sign-in, and we store a scrambled ID and a token count, nothing else.
+- **Your AI, if you like.** Personalize your 10 on the free AI pool, with your own Claude, OpenAI or Gemini key (it goes from your browser straight to that provider and is never stored), or by pasting the prompt into any chatbot. Every answer gets the same check: picks only from your shortlist, and reasons only with quotes your profile really contains.
 
-Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outskill, GrowthSchool or Find My 10.
+Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outskill, GrowthSchool or Find My 10. A side-by-side test against Find My 10 isn't possible yet: its site rejects the access code shared on the episode.
+
+What we store is listed in [PRIVACY.md](PRIVACY.md); how to add a quest is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Develop
 

@@ -3,10 +3,11 @@ import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import worker from '../worker/index.ts'
-import { OUT_MAX, prompt } from '../worker/ai.ts'
+import { OUT_MAX } from '../worker/ai.ts'
+import { brief, prompt } from '../src/prompt.ts'
 import { utcDay } from '../worker/util.ts'
 import type { D1Statement, Env } from '../worker/types.ts'
-import type { Quest } from '../src/quest.ts'
+import { parseQuestFile, type Quest } from '../src/quest.ts'
 
 const ORIGIN = 'https://app.example'
 const QUESTS = [
@@ -31,7 +32,7 @@ function setup(over: Partial<Env> = {}) {
   const env: Env = {
     DB: { prepare: sql => statement(sql) },
     AI: { run: vi.fn(async () => answer()) },
-    ASSETS: { fetch: async () => Response.json(QUESTS) },
+    ASSETS: { fetch: async (u: string) => (new URL(u).pathname === '/catalog-ai.json' ? Response.json(QUESTS) : new Response('', { status: 404 })) },
     APP_ORIGIN: ORIGIN, GITHUB_CLIENT_ID: 'client-id', GITHUB_CLIENT_SECRET: 'client-secret', SESSION_SECRET: 'test-session-secret',
     QUOTA_TOKENS: '12000', POOL_NEURONS: '9000', AI_MODELS: 'model-a, model-b', ...over,
   }
@@ -154,11 +155,20 @@ describe('member API', () => {
 
   it('offers sign-in only on the app address and only once GitHub is set up (E25)', async () => {
     const { env } = setup()
-    expect(await (await call(env, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: true })
-    expect(await (await call(env, '/api/me', {}, 'https://preview.example')).json()).toEqual({ signedIn: false, signInEnabled: false })
+    expect(await (await call(env, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: true, ai: true })
+    expect(await (await call(env, '/api/me', {}, 'https://preview.example')).json()).toEqual({ signedIn: false, signInEnabled: false, ai: true })
     expect((await call(env, '/auth/github', {}, 'https://preview.example')).headers.get('Location')).toBe('https://preview.example/?signin=unavailable')
     const { env: bare } = setup({ GITHUB_CLIENT_ID: '' })
-    expect(await (await call(bare, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: false })
+    expect(await (await call(bare, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: false, ai: true })
+  })
+
+  it('deletes the token counts of every finished day each night (PRIVACY.md)', async () => {
+    const { db, env } = setup()
+    const today = utcDay()
+    db.exec(`INSERT INTO usage VALUES ('member-a', '2026-01-01', 900), ('member-a', '${today}', 1200); INSERT INTO pool VALUES ('2026-01-01', 40), ('${today}', 60)`)
+    await worker.scheduled({}, env)
+    expect(db.prepare('SELECT day FROM usage').all()).toEqual([{ day: today }])
+    expect(db.prepare('SELECT day FROM pool').all()).toEqual([{ day: today }])
   })
 
   it('answers unknown API paths with a JSON 404', async () => {
@@ -175,6 +185,35 @@ describe('free AI run (E16-E22, E28)', () => {
     call(env, '/api/ai/personalize', { method: 'POST', headers: { Cookie: session, Origin: ORIGIN }, body: JSON.stringify(body) })
   const memberOf = (session: string) => session.split('=')[1].split('.')[0]
   const hold = Math.ceil(prompt(PROFILE, QUESTS.slice(0, 2)).reduce((n, m) => n + m.content.length, 0) / 3) + OUT_MAX
+
+  it('switches off cleanly when no model is set (E22)', async () => {
+    const { db, env } = setup({ AI_MODELS: '' })
+    expect(await (await call(env, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: true, ai: false })
+    github()
+    const { session } = await signIn(env)
+    expect(await (await call(env, '/api/me', { headers: { Cookie: session } })).json()).toMatchObject({ signedIn: true, ai: false })
+    expect((await run(env, session)).status).toBe(503)
+    expect(env.AI.run).not.toHaveBeenCalled()
+    expect(db.prepare('SELECT COUNT(*) AS n FROM pool').get()).toEqual({ n: 0 })
+  })
+
+  it('describes quests from the slim catalog exactly as from the full one (E30)', () => {
+    const full = parseQuestFile(readFileSync(join(import.meta.dirname, '..', 'quests', '_template.md'), 'utf8')).data as Quest
+    expect(prompt(PROFILE, [brief(full)])).toEqual(prompt(PROFILE, [full]))
+    expect(JSON.stringify(brief(full)).length).toBeLessThan(JSON.stringify(full).length / 4)
+  })
+
+  it('reads the catalog and builds the prompt well inside the free plan CPU limit of 10 ms, even at 500 quests (E30)', () => {
+    const full = parseQuestFile(readFileSync(join(import.meta.dirname, '..', 'quests', '_template.md'), 'utf8')).data as Quest
+    const slim = JSON.stringify(Array.from({ length: 500 }, (_, i) => ({ ...brief(full), id: `quest-${i}` })))
+    const runs = Array.from({ length: 5 }, () => {
+      const start = performance.now()
+      prompt('x'.repeat(8000), (JSON.parse(slim) as Quest[]).slice(0, 20))
+      return performance.now() - start
+    })
+    expect(slim.length).toBeLessThan(400_000)
+    expect(Math.min(...runs)).toBeLessThan(5)
+  })
 
   it('needs a signed-in member and a request built from real quests', async () => {
     const { env } = setup()

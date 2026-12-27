@@ -1,7 +1,9 @@
-// Lint every quest and write public/catalog.json. `--check` lints without writing. Exits 1 on any error.
+// Lint every quest and write public/catalog.json, plus the Worker's slim catalog-ai.json. `--check` lints without writing.
+// Exits 1 on any error.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs'
 import { join, basename, relative } from 'node:path'
 import { parseQuestFile, lintQuest, questMath, nearDuplicates, type Quest } from '../src/quest.ts'
+import { brief } from '../src/prompt.ts'
 
 const root = join(import.meta.dirname, '..')
 const questDir = join(root, 'quests')
@@ -42,5 +44,6 @@ if (!process.argv.includes('--check')) {
   mkdirSync(join(root, 'public'), { recursive: true })
   const catalog = quests.sort((a, b) => a.id.localeCompare(b.id)).map(q => ({ ...q, math: questMath(q) }))
   writeFileSync(join(root, 'public', 'catalog.json'), JSON.stringify(catalog))
+  writeFileSync(join(root, 'public', 'catalog-ai.json'), JSON.stringify(catalog.map(brief)))
 }
 console.log(`✓ ${quests.length} quest(s) passed`)

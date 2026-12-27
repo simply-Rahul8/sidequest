@@ -2,6 +2,8 @@
 import type { Evidence, Price, Quest } from './quest.ts'
 
 export type Market = 'in' | 'global'
+// A profile that doesn't name a place still gets Indian prices first when the browser is set to Indian time.
+export const IST = ['Asia/Kolkata', 'Asia/Calcutta'].includes(Intl.DateTimeFormat().resolvedOptions().timeZone)
 
 const INR = new Intl.NumberFormat('en-IN')
 const USD = new Intl.NumberFormat('en-US')
