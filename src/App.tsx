@@ -6,10 +6,19 @@ import { Results, type Profile } from './Results.tsx'
 import { REPO } from './QuestCard.tsx'
 import { Account, useMe, useSignInNotice } from './account.tsx'
 
+// E37: the profile survives the sign-in round trip and a reload, in this tab only; it never leaves the device.
+const SAVED = 'sq_profile'
+const saved = (): Profile | null => {
+  try { return JSON.parse(sessionStorage.getItem(SAVED) ?? 'null') } catch { return null }
+}
+
 export default function App() {
   const [quests, setQuests] = useState<Quest[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [profile, setProfile] = useState<Profile | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(saved)
+  useEffect(() => {
+    try { if (profile) sessionStorage.setItem(SAVED, JSON.stringify(profile)); else sessionStorage.removeItem(SAVED) } catch { /* private mode */ }
+  }, [profile])
   const [me, setMe] = useMe()
   const notice = useSignInNotice()
   // shortcut: one catalog.json with every field (~9 KB a quest); split into a match index and per-quest files past ~1 MB
@@ -37,7 +46,7 @@ export default function App() {
         {failed && <p className="note page-note" role="alert">The quest library didn't load. Reload the page to try again.</p>}
         {!profile && <Intake quests={quests} onProfile={p => { setProfile(p); scrollTo(0, 0) }} />}
         {profile && (quests
-          ? <Results quests={quests} profile={profile} onReset={reset} />
+          ? <Results quests={quests} profile={profile} onReset={reset} me={me} onMe={setMe} />
           : <p className="note page-note">Loading the quest library…</p>)}
       </main>
 

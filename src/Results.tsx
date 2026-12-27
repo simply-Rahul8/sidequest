@@ -1,8 +1,12 @@
 // Your 10: settings and the text we read on one side, the quests on the other, re-ranked as either changes (U9, E13-E15, E71).
+// "Personalize with AI" re-ranks the shortlist on the free pool and adds reasons quoted from the profile.
 import { useMemo, useState } from 'react'
-import { guessLevel, guessRegion, pick, rank, type Chips } from './match.ts'
+import { guessLevel, guessRegion, pick, rank, type Chips, type Match } from './match.ts'
 import type { Quest } from './quest.ts'
 import { nonLatinShare } from './format.ts'
+import { personalize, type AiError } from './ai.ts'
+import { check, type AiPick } from './check.ts'
+import type { Me } from './account.tsx'
 import { Excerpt, QuestCard } from './QuestCard.tsx'
 import { Icon, Questions, Segmented, narrow } from './ui.tsx'
 
@@ -19,7 +23,11 @@ const RELAXED: Record<string, (c: Chips) => string> = {
   keep_job: () => 'can start while you keep your job',
 }
 
-export function Results({ quests, profile, onReset }: { quests: Quest[]; profile: Profile; onReset: () => void }) {
+type Personal = { key: string; who: string; picks: AiPick[]; model: string; removed: number }
+
+export function Results({ quests, profile, onReset, me, onMe }: {
+  quests: Quest[]; profile: Profile; onReset: () => void; me: Me | null; onMe: (me: Me) => void
+}) {
   const [own, setOwn] = useState(profile.text)
   const [editing, setEditing] = useState(false)
   const [extra, setExtra] = useState(['', '', ''])
@@ -29,7 +37,7 @@ export function Results({ quests, profile, onReset }: { quests: Quest[]; profile
   const chips: Chips = { level: guessLevel(text), region: guessRegion(text) === 'IN' || IST ? 'IN' : 'global', ...chosen }
   const region = chips.region ?? 'IN'
   const ranked = useMemo(() => rank(text, quests), [text, quests])
-  const { picks, relaxed } = pick(ranked, chips)
+  const { picks, relaxed, pool } = pick(ranked, chips)
   const matched = picks.filter(m => m.score > 0)
   const explore = picks.filter(m => m.score === 0)
   const terms = [...new Set(matched.flatMap(m => m.matched))]
@@ -44,7 +52,33 @@ export function Results({ quests, profile, onReset }: { quests: Quest[]; profile
     setAskOpen(true)
     setTimeout(() => document.querySelector<HTMLInputElement>('.side .questions input')?.focus())
   }
-  const card = (m: (typeof picks)[number], n: number) => <QuestCard key={m.quest.id} m={m} n={n} region={region} text={text} />
+  const card = (m: Match, n: number, ai?: AiPick) => <QuestCard key={m.quest.id} m={m} n={n} region={region} text={text} ai={ai} />
+
+  // A personalized list belongs to the text and settings it was made from; change either and the keyword list returns.
+  const [personal, setPersonal] = useState<Personal | null>(null)
+  const [aiState, setAiState] = useState<'' | 'running' | AiError>('')
+  const key = JSON.stringify([text, chips])
+  const ai = personal?.key === key ? personal : null
+  const canAi = !!me && (me.signedIn || me.signInEnabled)
+  const refill = me?.signedIn ? new Date(me.refillsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '5:30 AM'
+  const estimate = Math.round(((Math.min(text.length, 8000) + 20 * 220 + 900) / 3 + 1200) / 100) * 100
+
+  async function runAi() {
+    if (!me?.signedIn) return setAiState('signin')
+    setAiState('running')
+    const shortlist = [...new Set([...picks, ...pool].map(m => m.quest.id))].slice(0, 20)
+    const out = await personalize(text, shortlist)
+    if (!out.ok) return setAiState(out.error)
+    onMe({ ...me, tokensLeft: out.tokensLeft })
+    const checked = check(out.result, out.candidates, out.sent)
+    if (!checked?.picks.length) return setAiState('failed')
+    setPersonal({ key, who: checked.who, picks: checked.picks, model: out.model.split('/').pop() ?? out.model, removed: out.removed })
+    setAiState('')
+  }
+
+  const byId = new Map(ranked.map(m => [m.quest.id, m]))
+  const aiList = ai ? ai.picks.map(p => ({ ...byId.get(p.id)!, stretch: byId.get(p.id)!.quest.level > (chips.level ?? 1) })) : []
+  const fill = ai ? picks.filter(m => !ai.picks.some(p => p.id === m.quest.id)).slice(0, Math.max(0, 10 - aiList.length)) : []
 
   return (
     <div className="results">
@@ -112,14 +146,67 @@ export function Results({ quests, profile, onReset }: { quests: Quest[]; profile
             <button type="button" className="textlink" onClick={addDetails}>Answer three short questions</button> to sharpen the list.
           </p>
         )}
-        <ol className="quests">{matched.map((m, i) => card(m, i + 1))}</ol>
-        {explore.length > 0 && (
+
+        {canAi && !ai && (
+          <div className="ai-bar">
+            <button type="button" className="secondary" onClick={runAi} disabled={aiState === 'running'}>
+              {aiState === 'running' ? 'Personalizing…' : 'Personalize with AI'}
+            </button>
+            <p className="small">
+              Re-ranks your shortlist with reasons quoted from your profile. Free with GitHub sign-in; a run uses about{' '}
+              {estimate.toLocaleString('en-IN')} of your daily tokens. Contact details are removed before anything is sent.
+            </p>
+          </div>
+        )}
+        {aiState === 'signin' && (
+          <p className="note" role="status">Sign in with GitHub for a free AI run; your keyword matches stay as they are. <a href="/auth/github">Sign in with GitHub</a></p>
+        )}
+        {aiState === 'allowance' && (
+          <p className="note" role="status">
+            {me?.signedIn && me.tokensLeft > 0
+              ? `You have ${me.tokensLeft.toLocaleString('en-IN')} free AI tokens left today, not enough for another run.`
+              : "You've used today's free AI tokens."}{' '}
+            They refill at {refill}.
+          </p>
+        )}
+        {aiState === 'pool' && <p className="note" role="status">Today's shared free AI pool is used up. It refills at {refill}.</p>}
+        {aiState === 'failed' && (
+          <p className="note" role="status">The free AI didn't return a usable answer this time. Your keyword matches are unchanged; try again in a minute.</p>
+        )}
+
+        {ai ? (
           <>
-            <div className="divider">
-              <h2>Explore more</h2>
-              <p>These fit your settings but share no terms with your profile.</p>
+            <div className="ai-done" role="status">
+              {ai.who && <p className="who">{ai.who}</p>}
+              <p className="small">
+                Ranked by {ai.model} on the free AI pool{ai.removed > 0 && `, after removing ${ai.removed} contact detail${ai.removed > 1 ? 's' : ''}`}.
+                Every reason quotes your profile; reasons whose quote we couldn't find there were left out.{' '}
+                <button type="button" className="textlink" onClick={() => setPersonal(null)}>Show the keyword ranking</button>
+              </p>
             </div>
-            <ol className="quests">{explore.map((m, i) => card(m, matched.length + i + 1))}</ol>
+            <ol className="quests">{aiList.map((m, i) => card(m, i + 1, ai.picks[i]))}</ol>
+            {fill.length > 0 && (
+              <>
+                <div className="divider">
+                  <h2>Also matching your profile</h2>
+                  <p>Keyword matches the AI didn't rank.</p>
+                </div>
+                <ol className="quests">{fill.map((m, i) => card(m, aiList.length + i + 1))}</ol>
+              </>
+            )}
+          </>
+        ) : (
+          <>
+            <ol className="quests">{matched.map((m, i) => card(m, i + 1))}</ol>
+            {explore.length > 0 && (
+              <>
+                <div className="divider">
+                  <h2>Explore more</h2>
+                  <p>These fit your settings but share no terms with your profile.</p>
+                </div>
+                <ol className="quests">{explore.map((m, i) => card(m, matched.length + i + 1))}</ol>
+              </>
+            )}
           </>
         )}
       </section>

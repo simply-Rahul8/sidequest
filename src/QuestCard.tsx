@@ -4,6 +4,7 @@ import { marks, type Match } from './match.ts'
 import type { Evidence, Quest } from './quest.ts'
 import { amountText, dateText, host, marketFor, money, num, paragraphs, priceText, stale, type Market } from './format.ts'
 import { CopyButton, Icon } from './ui.tsx'
+import type { AiPick } from './check.ts'
 
 export const REPO = 'https://github.com/simply-Rahul8/sidequest'
 const FIELD: Record<Quest['field'], string> = {
@@ -29,9 +30,10 @@ export function Excerpt({ text, terms }: { text: string; terms: string[] }) {
 // Matched terms as the profile wrote them: "CBSE", not the quest's "cbse".
 const asWritten = (text: string, terms: string[]) => [...new Set(terms.map(t => marks(text, [t]).find(r => r.hit)?.text ?? t))]
 
-type Props = { m: Match; n: number; region: 'IN' | 'global'; text: string }
+type Props = { m: Match; n: number; region: 'IN' | 'global'; text: string; ai?: AiPick }
+const FIT = { strong: 'Strong fit', good: 'Good fit', stretch: 'Stretch' }
 
-export function Summary({ m, n, region, text }: Props) {
+export function Summary({ m, n, region, text, ai }: Props) {
   const q = m.quest
   const market = marketFor(q, region)
   const found = asWritten(text, m.matched)
@@ -47,7 +49,13 @@ export function Summary({ m, n, region, text }: Props) {
           <span>{money('global', q.start_cost_usd)} to start</span>
           <span>{q.hours_min} h a week</span>
         </span>
-        {found.length > 0 && (
+        {ai && (
+          <span className="q-ai">
+            <span className="q-fit">{FIT[ai.fit]}</span>
+            {ai.why.map(r => <span className="q-reason" key={r.quote}>{r.point}: <q><mark>{r.quote}</mark></q></span>)}
+          </span>
+        )}
+        {!ai?.why.length && found.length > 0 && (
           <span className="q-why">
             Matched in your profile: {found.map((t, i) => <Fragment key={t}>{i > 0 && ', '}<mark>{t}</mark></Fragment>)}
           </span>

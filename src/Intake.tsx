@@ -119,7 +119,7 @@ export function Intake({ quests, onProfile }: { quests: Quest[] | null; onProfil
         </div>
 
         <p className="fineprint">
-          Your profile is read in this browser and never leaves it.{' '}
+          Your profile is read in this browser. It goes nowhere unless you choose a free AI run, and contact details are removed first.{' '}
           {mode !== 'ask' && <button type="button" className="textlink" onClick={() => go('ask')}>No LinkedIn profile? Answer three questions</button>}
         </p>
       </div>

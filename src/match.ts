@@ -97,7 +97,8 @@ const RELAX = ['hours', 'budget', 'region', 'keep_job'] as const
 
 // Ten picks: up to 3 stretch quests one level up and the rest at or below the member's level (E14).
 // Chips that leave fewer than ten are relaxed in order, and the caller says which (E15).
-export function pick(ranked: Match[], chips: Chips = {}, n = 10): { picks: Match[]; relaxed: string[] } {
+// `pool` is every quest that passed the chips, best first: the AI shortlist is drawn from it.
+export function pick(ranked: Match[], chips: Chips = {}, n = 10): { picks: Match[]; relaxed: string[]; pool: Match[] } {
   const relaxed: string[] = []
   const fits = ({ quest: q }: Match) =>
     (relaxed.includes('hours') || chips.hours == null || q.hours_min <= chips.hours) &&
@@ -115,7 +116,7 @@ export function pick(ranked: Match[], chips: Chips = {}, n = 10): { picks: Match
   const stretch = level < 3 ? diverse(pool.filter(m => m.quest.level === level + 1), 3) : []
   const picks = [...diverse(pool.filter(m => m.quest.level <= level), n - stretch.length), ...stretch]
   for (const m of pool) if (picks.length < n && !picks.includes(m)) picks.push(m)
-  return { picks: picks.map(m => ({ ...m, stretch: m.quest.level > level })).sort(byScore), relaxed }
+  return { picks: picks.map(m => ({ ...m, stretch: m.quest.level > level })).sort(byScore), relaxed, pool }
 }
 
 const CODE = /\b(python|javascript|typescript|java|react|angular|node\.js|fastapi|django|langchain|software (developer|engineer)|full[- ]stack|machine learning)\b/i

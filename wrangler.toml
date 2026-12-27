@@ -8,8 +8,14 @@ preview_urls = false
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 not_found_handling = "single-page-application"
 run_worker_first = ["/auth/*", "/api/*"]
+
+# The free AI pool. Workers AI only runs on Cloudflare, so local dev calls it too and spends the same free Neurons.
+[ai]
+binding = "AI"
+remote = true
 
 # Created on the first deploy (no id needed). Holds a scrambled member id and daily counts only (E29).
 [[d1_databases]]
@@ -22,3 +28,6 @@ migrations_dir = "migrations"
 APP_ORIGIN = "https://app.sidequest10.workers.dev"
 GITHUB_CLIENT_ID = ""
 QUOTA_TOKENS = "12000"
+POOL_NEURONS = "9000"
+# Picked on 8 synthetic personas (2026-12-27): gpt-oss-20b 0.98 liked@10, ~4 s, ~53 Neurons a run; Mistral Small ~14 s as the fallback.
+AI_MODELS = "@cf/openai/gpt-oss-20b,@cf/mistralai/mistral-small-3.1-24b-instruct"

@@ -2,10 +2,22 @@ import { describe, it, expect, vi, afterEach } from 'vitest'
 import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import worker, { utcDay } from '../worker/index.ts'
+import worker from '../worker/index.ts'
+import { OUT_MAX, prompt } from '../worker/ai.ts'
+import { utcDay } from '../worker/util.ts'
 import type { D1Statement, Env } from '../worker/types.ts'
+import type { Quest } from '../src/quest.ts'
 
 const ORIGIN = 'https://app.example'
+const QUESTS = [
+  { id: 'gst-desk', title: 'GST desk for CA firms', one_liner: 'You run monthly GST matching.', level: 2, fit: { roles: ['accountant'], industries: ['accounting'] } },
+  { id: 'reels-studio', title: 'Reels studio for brokers', one_liner: 'You edit listing reels.', level: 1, fit: { roles: ['video editor'], industries: ['real estate'] } },
+  { id: 'clinic-desk', title: 'WhatsApp desk for clinics', one_liner: 'You run a clinic assistant.', level: 2, fit: { roles: ['clinic manager'], industries: ['healthcare'] } },
+] as unknown as Quest[]
+const answer = (neurons = 40) => ({
+  response: JSON.stringify({ who: 'You know GST work.', picks: [{ n: 1, fit: 'strong', why: [{ point: 'GST work', quote: 'GST returns' }] }] }),
+  usage: { prompt_tokens: 900, completion_tokens: 300, total_tokens: 1200, neurons },
+})
 
 // D1's prepare/bind/first/run over Node's built-in SQLite, with the real migration applied.
 function setup(over: Partial<Env> = {}) {
@@ -17,8 +29,11 @@ function setup(over: Partial<Env> = {}) {
     run: async () => db.prepare(sql).run(...(args as never[])),
   })
   const env: Env = {
-    DB: { prepare: sql => statement(sql) }, APP_ORIGIN: ORIGIN, GITHUB_CLIENT_ID: 'client-id', GITHUB_CLIENT_SECRET: 'client-secret',
-    SESSION_SECRET: 'test-session-secret', QUOTA_TOKENS: '12000', ...over,
+    DB: { prepare: sql => statement(sql) },
+    AI: { run: vi.fn(async () => answer()) },
+    ASSETS: { fetch: async () => Response.json(QUESTS) },
+    APP_ORIGIN: ORIGIN, GITHUB_CLIENT_ID: 'client-id', GITHUB_CLIENT_SECRET: 'client-secret', SESSION_SECRET: 'test-session-secret',
+    QUOTA_TOKENS: '12000', POOL_NEURONS: '9000', AI_MODELS: 'model-a, model-b', ...over,
   }
   return { db, env }
 }
@@ -151,5 +166,105 @@ describe('member API', () => {
     const res = await call(env, '/api/nope')
     expect(res.status).toBe(404)
     expect(res.headers.get('Cache-Control')).toBe('no-store')
+  })
+})
+
+describe('free AI run (E16-E22, E28)', () => {
+  const PROFILE = 'Accountant at a trading firm. GST returns and Tally for 40 clients.'
+  const run = (env: Env, session: string, body: unknown = { text: PROFILE, candidates: ['gst-desk', 'reels-studio'] }) =>
+    call(env, '/api/ai/personalize', { method: 'POST', headers: { Cookie: session, Origin: ORIGIN }, body: JSON.stringify(body) })
+  const memberOf = (session: string) => session.split('=')[1].split('.')[0]
+  const hold = Math.ceil(prompt(PROFILE, QUESTS.slice(0, 2)).reduce((n, m) => n + m.content.length, 0) / 3) + OUT_MAX
+
+  it('needs a signed-in member and a request built from real quests', async () => {
+    const { env } = setup()
+    expect((await run(env, '')).status).toBe(401)
+    github()
+    const { session } = await signIn(env)
+    expect((await run(env, session, { text: PROFILE, candidates: ['made-up'] })).status).toBe(400)
+    expect((await run(env, session, { text: PROFILE, candidates: ['gst-desk', 'gst-desk'] })).status).toBe(400)
+    expect((await run(env, session, { text: 'x'.repeat(8001), candidates: ['gst-desk'] })).status).toBe(400)
+    expect(env.AI.run).not.toHaveBeenCalled()
+  })
+
+  it('sends one fixed prompt, then settles the allowance and the pool to the real usage', async () => {
+    const { db, env } = setup()
+    github()
+    const { session } = await signIn(env)
+    const res = await run(env, session)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toMatchObject({ model: 'model-a', candidates: ['gst-desk', 'reels-studio'], tokensLeft: 12000 - 1200 })
+
+    const [model, input] = vi.mocked(env.AI.run).mock.calls[0] as [string, { messages: { content: string }[]; response_format: { type: string } }]
+    expect(model).toBe('model-a')
+    expect(input.response_format.type).toBe('json_schema')
+    const user = input.messages[1].content
+    expect(user).toContain(PROFILE)
+    expect(user).toContain('1. GST desk for CA firms')
+    expect(user).not.toContain('WhatsApp desk')
+    expect(db.prepare('SELECT tokens FROM usage WHERE member = ?').get(memberOf(session))).toEqual({ tokens: 1200 })
+    expect(db.prepare('SELECT neurons FROM pool').get()).toEqual({ neurons: 40 })
+  })
+
+  it('tries the next model, and charges the member only for an answer (E20, E21, E58)', async () => {
+    const { db, env } = setup({ AI_MODELS: '@cf/openai/gpt-oss-20b, model-b' })
+    github()
+    const { session } = await signIn(env)
+    const thinking = { choices: [{ message: { content: null, reasoning: 'We need to pick…' } }], usage: { prompt_tokens: 900, completion_tokens: 1600, neurons: 20.4 } }
+    env.AI.run = vi.fn().mockResolvedValueOnce(thinking).mockResolvedValueOnce(answer())
+    expect(await (await run(env, session)).json()).toMatchObject({ model: 'model-b', tokensLeft: 12000 - 1200 })
+    const calls = vi.mocked(env.AI.run).mock.calls as unknown as [string, Record<string, unknown>][]
+    expect(calls[0][1].reasoning_effort).toBe('low')
+    expect(calls[1][1]).not.toHaveProperty('reasoning_effort')
+    expect(db.prepare('SELECT neurons FROM pool').get()).toEqual({ neurons: 21 + 40 })
+
+    db.exec('DELETE FROM usage; DELETE FROM pool')
+    env.AI.run = vi.fn().mockRejectedValueOnce(new Error('timeout')).mockResolvedValueOnce({ response: 'Sure! Here are some ideas', usage: { prompt_tokens: 900, completion_tokens: 50, neurons: 30 } })
+    expect((await run(env, session)).status).toBe(502)
+    expect(db.prepare('SELECT tokens FROM usage').get()).toEqual({ tokens: 0 })
+    expect(db.prepare('SELECT neurons FROM pool').get()).toEqual({ neurons: 30 })
+  })
+
+  it('stops at the daily allowance and at the shared pool, without calling the model (E16, E18)', async () => {
+    const { db, env } = setup()
+    github()
+    const { session } = await signIn(env)
+    db.prepare('INSERT INTO usage (member, day, tokens) VALUES (?, ?, ?)').run(memberOf(session), utcDay(), 12000 - hold + 1)
+    expect(await (await run(env, session)).json()).toEqual({ error: 'allowance', tokensLeft: hold - 1 })
+
+    db.exec('DELETE FROM usage')
+    db.prepare('INSERT INTO pool (day, neurons) VALUES (?, 8990)').run(utcDay())
+    const res = await run(env, session)
+    expect(res.status).toBe(429)
+    expect(await res.json()).toEqual({ error: 'pool' })
+    expect(db.prepare('SELECT tokens FROM usage').get()).toEqual({ tokens: 0 })
+    expect(env.AI.run).not.toHaveBeenCalled()
+  })
+
+  it('never lets parallel runs spend past the allowance (E16)', async () => {
+    const { db, env } = setup({ QUOTA_TOKENS: String(2 * hold + 10) })
+    github()
+    const { session } = await signIn(env)
+    let release = () => {}
+    const gate = new Promise<void>(r => { release = r })
+    env.AI.run = vi.fn(async () => { await gate; return answer() })
+    let done = 0
+    const runs = Array.from({ length: 10 }, () => run(env, session).then(r => { done++; return r.status }))
+    await vi.waitFor(() => expect(done).toBe(8))
+    release()
+    const statuses = await Promise.all(runs)
+    expect(statuses.filter(s => s === 200)).toHaveLength(2)
+    expect(statuses.filter(s => s === 429)).toHaveLength(8)
+    expect(db.prepare('SELECT tokens FROM usage').get()).toEqual({ tokens: 2400 })
+  })
+
+  it("marks the pool full when Cloudflare says the account's free Neurons are gone (E18)", async () => {
+    const { db, env } = setup()
+    github()
+    const { session } = await signIn(env)
+    env.AI.run = vi.fn().mockRejectedValue(new Error('4006: you have used up your daily free allocation of 10,000 neurons'))
+    expect(await (await run(env, session)).json()).toEqual({ error: 'pool' })
+    expect(db.prepare('SELECT neurons FROM pool').get()).toEqual({ neurons: 9000 })
+    expect(db.prepare('SELECT tokens FROM usage').get()).toEqual({ tokens: 0 })
   })
 })

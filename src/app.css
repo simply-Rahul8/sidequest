@@ -274,6 +274,28 @@ textarea.field { resize: vertical; }
 .q-stretch { color: var(--text-2); font-size: 13px; }
 .chev { margin-top: 4px; color: var(--text-3); transition: transform 200ms var(--ease); }
 .quest[open] .chev { transform: rotate(180deg); }
+.secondary {
+  flex: none;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease);
+}
+.secondary:hover { border-color: var(--text-3); }
+.secondary:disabled { color: var(--text-3); cursor: default; }
+.ai-bar { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
+.ai-bar .small { max-width: 36rem; }
+.list > .note + .note, .ai-bar + .note { margin-top: 12px; }
+.ai-done { display: grid; gap: 8px; margin-top: 20px; padding: 16px 20px; border-radius: 12px; background: var(--raised); }
+.ai-done .who { font: 400 19px/1.45 var(--serif); }
+.q-ai { display: grid; gap: 4px; margin-top: 8px; color: var(--text-2); font-size: 13px; line-height: 22px; }
+.q-fit { justify-self: start; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--text-2); font-size: 12px; line-height: 20px; }
 .divider { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line-2); }
 .divider h2 { font: 400 22px/1.2 var(--serif); }
 .divider p { margin-top: 4px; color: var(--text-2); font-size: 14px; }
@@ -324,6 +346,7 @@ textarea.field { resize: vertical; }
   .foot { padding: 24px 16px; }
 }
 @media (max-width: 520px) {
+  .ai-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
   .nav { gap: 16px; }
   .nav .repo { display: none; }
   .account-menu { inset: 56px 16px auto 16px; width: auto; }
