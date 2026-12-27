@@ -25,7 +25,7 @@ start_cost_usd: 100
 budget:
   - { item: One month of a data and enrichment tool, usd: 50 }
   - { item: One month of an AI assistant subscription, usd: 20 }
-  - { item: Domain, mailbox and a one-page offer site, usd: 30 }
+  - { item: "Domain, mailbox and a one-page offer site", usd: 30 }
 evidence:
   - kind: jobs
     claim: Hotelzify, a Bengaluru B2B hotel-tech company, is hiring a Sales Development Representative for the US market at up to ₹10 lakh a year fixed plus incentives, to make about 150 calls a day and "Generate and qualify leads through cold calling, email and LinkedIn outreach". Posted 7 Dec 2026.

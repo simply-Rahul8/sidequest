@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { guessLevel, guessRegion, has, pick, rank, type Match } from '../src/match.ts'
+import { guessLevel, guessRegion, has, marks, pick, rank, type Match } from '../src/match.ts'
 import type { Quest } from '../src/quest.ts'
 
 const quest = (id: string, field: string, level: 1 | 2 | 3, fit: Partial<Quest['fit']> = {}, extra: Partial<Quest> = {}) =>
@@ -49,6 +49,15 @@ describe('rank', () => {
 
   it('breaks ties by id so results never shuffle (E11)', () => {
     expect(rank('nothing relevant here', quests).map(m => m.quest.id)).toEqual(['excel-everywhere', 'gst', 'reels'])
+  })
+})
+
+describe('marks', () => {
+  it('highlights what matched, as written in the profile, by the same rules as matching', () => {
+    const text = 'Skills\nCBSE teacher, it works. Question paper setting in Excel, excellent results'
+    const runs = marks(text, ['cbse', 'it', 'excel', 'skills', 'question paper', 'question paper setting'])
+    expect(runs.filter(r => r.hit).map(r => r.text)).toEqual(['CBSE', 'Question paper setting', 'Excel'])
+    expect(runs.map(r => r.text).join('')).toBe(text)
   })
 })
 

@@ -10,12 +10,17 @@ const WEIGHT = { industries: 3, roles: 2, skills: 1, synonyms: 1 } as const
 // Acronyms that are also ordinary words ("it", "pm", "hr") count only when written in capitals (E8).
 const ACRONYMS = new Set(['ai', 'ca', 'hr', 'it', 'pm', 'qa', 'tm', 'ui', 'ux'])
 
-// Ported from the job scorer's has(): a whole-word match that keeps c++, c# and node.js intact.
-export function has(text: string, term: string, lower = text.toLowerCase()): boolean {
+function pattern(term: string): { source: string; caps: boolean } {
   const t = term.trim()
   const caps = ACRONYMS.has(t.toLowerCase())
   const needle = (caps ? t.toUpperCase() : t.toLowerCase()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  return new RegExp(`(?<![\\w+#])${needle}(?![\\w+#])`).test(caps ? text : lower)
+  return { source: `(?<![\\w+#])${needle}(?![\\w+#])`, caps }
+}
+
+// Ported from the job scorer's has(): a whole-word match that keeps c++, c# and node.js intact.
+export function has(text: string, term: string, lower = text.toLowerCase()): boolean {
+  const p = pattern(term)
+  return new RegExp(p.source).test(p.caps ? text : lower)
 }
 
 function fitTerms(q: Quest): Map<string, number> {
@@ -46,6 +51,28 @@ export function rank(profile: string, quests: Quest[]): Match[] {
       return { quest, score: raw / (0.5 + 0.5 * terms[i].size / avg), matched: found.map(([t]) => t), stretch: false }
     })
     .sort(byScore)
+}
+
+// The text split into plain and matched runs for the highlighter, with the same rules as has(); headings never count.
+export function marks(text: string, terms: string[]): { text: string; hit: boolean }[] {
+  const heads = [...text.matchAll(HEADINGS)].map(m => [m.index, m.index + m[0].length])
+  const hits = terms
+    .flatMap(t => {
+      const p = pattern(t)
+      return [...text.matchAll(new RegExp(p.source, p.caps ? 'g' : 'gi'))].map(m => [m.index, m.index + m[0].length])
+    })
+    .filter(([s, e]) => !heads.some(([hs, he]) => s < he && e > hs))
+    .sort((a, b) => a[0] - b[0] || b[1] - a[1])
+  const out: { text: string; hit: boolean }[] = []
+  let at = 0
+  for (const [s, e] of hits) {
+    if (s < at) continue
+    if (s > at) out.push({ text: text.slice(at, s), hit: false })
+    out.push({ text: text.slice(s, e), hit: true })
+    at = e
+  }
+  if (at < text.length) out.push({ text: text.slice(at), hit: false })
+  return out
 }
 
 const byScore = (a: Match, b: Match) => b.score - a.score || a.quest.id.localeCompare(b.quest.id)

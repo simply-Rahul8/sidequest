@@ -21,7 +21,7 @@ market:
   how_to_test: Ask 50 partners in your city whether they would pay an outside team for monthly GSTR-2B matching; the share that says yes tests the 10% assumption.
 start_cost_usd: 120
 budget:
-  - { item: Reconciliation credits for the first pilots (about ₹2,000), usd: 25 }
+  - { item: "Reconciliation credits for the first pilots (about ₹2,000)", usd: 25 }
   - { item: One month of an AI assistant subscription, usd: 20 }
   - { item: Domain and a one-page offer site, usd: 15 }
   - { item: Printing and travel to meet local CA partners, usd: 60 }

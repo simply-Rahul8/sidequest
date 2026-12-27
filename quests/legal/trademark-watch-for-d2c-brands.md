@@ -21,7 +21,7 @@ market:
   how_to_test: Ask 30 founders with a registered brand whether anyone watches new filings for them; the share with no watch that would pay for one tests the 5%.
 start_cost_usd: 90
 budget:
-  - { item: A trademark search tool for the first month (₹1,999), usd: 24 }
+  - { item: "A trademark search tool for the first month (₹1,999)", usd: 24 }
   - { item: One month of an AI assistant subscription, usd: 20 }
   - { item: Domain and a one-page offer site, usd: 15 }
   - { item: Travel to incubators and founder meetups, usd: 31 }

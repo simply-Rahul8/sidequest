@@ -23,7 +23,7 @@ start_cost_usd: 90
 budget:
   - { item: One month of an AI assistant subscription, usd: 20 }
   - { item: A scheduling tool and a US phone number for the first month, usd: 30 }
-  - { item: Domain, business email and a one-page offer site, usd: 40 }
+  - { item: "Domain, business email and a one-page offer site", usd: 40 }
 evidence:
   - kind: jobs
     claim: Softcom Technologies in Hyderabad is hiring 5 Sr. US IT Recruiters at ₹30,000–35,000 a month to "Review resumes and evaluate candidates", "Conduct initial screening" and "Coordinate interviews between candidates and US clients". Posted 22 Dec 2026.

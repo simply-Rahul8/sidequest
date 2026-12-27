@@ -32,7 +32,9 @@ export type Quest = {
   risks: string[]; kill_criteria: string
   regions: ('IN' | 'global')[]
   body: string
+  math?: Partial<Record<'in' | 'global', MarketMath>> // added by scripts/build-catalog.ts, never authored
 }
+export type MarketMath = { target: string; customers: number; unit: string; margin_per_unit: number; margin_pct: number; reachable?: number; share_pct?: number }
 
 const MARKETS = [['in', 'IN'], ['global', 'global']] as const
 // E36: never cite the original's paid playbooks; E31: no tracking or affiliate links; E45: no raw HTML from contributors.
@@ -121,6 +123,9 @@ export function lintQuest(q: any, stem: string, today = new Date()): { errors: s
     const sum = budget.reduce((s: number, b: any) => s + b.usd, 0)
     if (Math.abs(sum - q.start_cost_usd) > 1) err('budget', `lines add up to $${sum}, not start_cost_usd $${q.start_cost_usd}`)
   }
+  // An unquoted comma in `{ item: Domain, email and site, usd: 30 }` cuts the item short and leaves a stray key.
+  if (Array.isArray(budget) && budget.some((b: any) => Object.keys(b ?? {}).some(k => k !== 'item' && k !== 'usd')))
+    err('budget', 'a line has keys besides item and usd; put item text that contains a comma in quotes')
 
   if (q.ad_test !== undefined) {
     const a = q.ad_test ?? {}
@@ -178,7 +183,7 @@ const TARGETS = { in: [10_000_000, '₹1 Cr ARR'], global: [1_000_000, '$1M ARR'
 
 // Per market: customers needed for the target, margin per paid unit, and the share of the sourced reachable market it takes.
 export function questMath(q: Quest) {
-  const out: Partial<Record<'in' | 'global', { target: string; customers: number; unit: string; margin_per_unit: number; margin_pct: number; reachable?: number; share_pct?: number }>> = {}
+  const out: NonNullable<Quest['math']> = {}
   for (const [m, region] of MARKETS) {
     const p = q.price[m]
     if (!p) continue

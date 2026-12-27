@@ -21,7 +21,7 @@ market:
   how_to_test: Visit 40 clinics near you and count how many have a receptionist handling bookings by phone or WhatsApp; ask those owners whether they would pay to cut no-shows.
 start_cost_usd: 110
 budget:
-  - { item: WhatsApp platform and AI agent add-on for the first pilot month (about ₹4,500), usd: 55 }
+  - { item: "WhatsApp platform and AI agent add-on for the first pilot month (about ₹4,500)", usd: 55 }
   - { item: Domain and a one-page offer site, usd: 15 }
   - { item: Printed one-pagers and travel to meet clinic owners, usd: 40 }
 evidence:

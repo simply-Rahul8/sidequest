@@ -1,9 +1,46 @@
-// Placeholder shell; the real flow (upload → 10 quests → sign-in → toast) lands in the Dec 30–Jan 5 phase.
+// The flow: a profile in, then your 10. Matching runs in the browser; sign-in, free AI and own keys come next.
+import { useEffect, useState } from 'react'
+import type { Quest } from './quest.ts'
+import { Intake } from './Intake.tsx'
+import { Results, type Profile } from './Results.tsx'
+import { REPO } from './QuestCard.tsx'
+
 export default function App() {
+  const [quests, setQuests] = useState<Quest[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  // shortcut: one catalog.json with every field (~9 KB a quest); split into a match index and per-quest files past ~1 MB
+  useEffect(() => {
+    fetch('/catalog.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(setQuests, () => setFailed(true))
+  }, [])
+  const reset = () => { setProfile(null); scrollTo(0, 0) }
+
   return (
-    <main>
-      <h1>SideQuest</h1>
-      <p>Find your 10 side quests. In development.</p>
-    </main>
+    <>
+      <header className="top">
+        <a className="brand" href="/" onClick={e => { e.preventDefault(); reset() }}>
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="1" y="1" width="16" height="16" rx="4" fill="none" stroke="currentColor" strokeWidth="1.5" /><rect x="4" y="8" width="10" height="4" rx="1" className="brand-mark" /></svg>
+          SideQuest
+        </a>
+        <nav className="nav">
+          <a href={`${REPO}/tree/main/quests`}>Quest library</a>
+          <a href={REPO}>GitHub</a>
+        </nav>
+      </header>
+
+      <main>
+        {failed && <p className="note page-note" role="alert">The quest library didn't load. Reload the page to try again.</p>}
+        {!profile && <Intake quests={quests} onProfile={p => { setProfile(p); scrollTo(0, 0) }} />}
+        {profile && (quests
+          ? <Results quests={quests} profile={profile} onReset={reset} />
+          : <p className="note page-note">Loading the quest library…</p>)}
+      </main>
+
+      <footer className="foot">
+        <p>Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outskill, GrowthSchool or Find My 10.</p>
+        <p>Prices are estimates and the evidence is dated. This is not financial advice, so check the figures before you spend money.</p>
+        <p>Quests: <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Code: MIT · <a href={REPO}>Source on GitHub</a></p>
+      </footer>
+    </>
   )
 }

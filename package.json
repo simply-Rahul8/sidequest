@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/build-catalog.ts && vite",
     "build": "node scripts/build-catalog.ts && vite build",
     "lint:quests": "node scripts/build-catalog.ts --check",
     "test": "vitest run",

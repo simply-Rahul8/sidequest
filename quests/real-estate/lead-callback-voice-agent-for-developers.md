@@ -21,7 +21,7 @@ market:
   how_to_test: Ask 30 developers and large brokers how many enquiries they get a month and how fast they call back; the share with hundreds of leads and slow callbacks tests the 2%.
 start_cost_usd: 150
 budget:
-  - { item: Voice AI credits for building and a pilot (about 1,000 minutes), usd: 100 }
+  - { item: "Voice AI credits for building and a pilot (about 1,000 minutes)", usd: 100 }
   - { item: An Indian phone number and telephony setup, usd: 20 }
   - { item: Domain and a demo page with a sample call, usd: 30 }
 evidence:

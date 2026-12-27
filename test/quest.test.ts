@@ -76,6 +76,11 @@ describe('lintQuest', () => {
     expect(lint(q).errors).toContain('budget: lines add up to $130, not start_cost_usd $100')
   })
 
+  it('catches an unquoted comma that cuts a budget line short', () => {
+    const q = base(); q.budget[0] = { ...q.budget[0], item: 'Domain', 'email and site': null }
+    expect(lint(q).errors).toContain('budget: a line has keys besides item and usd; put item text that contains a comma in quotes')
+  })
+
   it('rejects a unit cost at or above the lowest price', () => {
     const q = base(); q.unit_cost.global = 300
     expect(lint(q).errors).toContain('unit_cost.global: is not below the lowest price, so every sale loses money')
