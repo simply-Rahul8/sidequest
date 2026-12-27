@@ -84,7 +84,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [sales development representative, business development representative, inside sales, account executive, growth marketer, market research analyst, founder, lead generation specialist]
-  industries: [saas, b2b, startups, technology, it services]
+  industries: [saas, b2b, startups, it services]
   skills: [lead generation, prospecting, cold email, linkedin sales navigator, crm, apollo, clay, market research]
   synonyms: [sdr, bdr, outbound, gtm, sales ops]
   strong_if:

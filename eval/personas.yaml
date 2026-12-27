@@ -1,0 +1,236 @@
+# Synthetic profiles for the matching eval (plan: "Measuring quality"). None of these are real people.
+# good: quests a careful reviewer would put in this person's top 3. ok: reasonable picks for their 10.
+# level is left out so the eval also tests the level guess; add it only when a profile states it.
+
+- id: ca-article-pune
+  good: [gst-reconciliation-autopilot-for-ca-firms, bank-statement-to-tally-for-ca-firms]
+  ok: []
+  text: |
+    CA Inter qualified | Articled assistant | GST, audit and Tally
+    Pune, Maharashtra, India
+    Summary: Three years of articleship at a mid-size CA firm handling GST returns, ITC reconciliation with GSTR-2B and statutory audits for 40+ small-business clients.
+    Experience: Articled Assistant (2022 - 2025): filed GSTR-1 and GSTR-3B, matched purchase registers with GSTR-2B, posted bank entries in Tally Prime, assisted in tax audits.
+    Skills: GST, Tally Prime, Excel, income tax, audit, bookkeeping
+
+- id: accounts-exec-msme
+  good: [bank-statement-to-tally-for-ca-firms, gst-reconciliation-autopilot-for-ca-firms]
+  ok: [rfq-to-quote-desk-for-job-shops]
+  text: |
+    Accounts Executive at a steel fabrication company | Tally | Bank reconciliation
+    Hyderabad, Telangana, India
+    Experience: Accounts Executive (2021 - present): maintain books in Tally ERP, bank reconciliation for 6 accounts, vendor payments, purchase orders and GST input tracking; coordinate with the auditor at year end.
+    Education: B.Com
+    Skills: Tally, Excel, accounts payable, bank reconciliation, GST
+
+- id: dermatologist-clinic-owner
+  good: [whatsapp-front-desk-for-small-clinics, ai-scribe-for-clinic-doctors]
+  ok: [google-profile-care-for-local-shops]
+  text: |
+    Consultant Dermatologist | MD (DVL) | Runs a skin and hair clinic
+    Vijayawada, Andhra Pradesh, India
+    About: I see about 40 patients a day at my own clinic and spend evenings on case notes. Interested in practical technology for clinics.
+    Experience: Consultant Dermatologist, own clinic (2019 - present); Senior Resident, a government general hospital (2016 - 2019)
+    Skills: dermatology, patient care, clinical research
+
+- id: hospital-front-office
+  good: [whatsapp-front-desk-for-small-clinics]
+  ok: [review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  text: |
+    Front Office Executive | Patient coordination | Hospital administration
+    Bengaluru, Karnataka, India
+    Experience: Front Office Executive at a 100-bed hospital (2022 - present): appointment scheduling, patient registration, billing queries, calling patients for follow-ups and answering WhatsApp enquiries.
+    Skills: patient coordination, appointment scheduling, customer service, MS Office, Kannada, Telugu
+
+- id: medical-coder
+  good: [ai-scribe-for-clinic-doctors]
+  ok: [whatsapp-front-desk-for-small-clinics]
+  text: |
+    Medical Coder and Scribe | CPC certified | ICD-10, CPT, EMR
+    Chennai, Tamil Nadu, India
+    Experience: Medical Scribe for US physicians (2020 - 2023): turned physician dictation into clinical notes in the EMR. Medical Coder (2023 - present): ICD-10 and CPT coding for outpatient clinics, chart audits.
+    Skills: medical coding, ICD-10, CPT, EMR, medical terminology, HIPAA
+
+- id: ip-advocate
+  good: [trademark-watch-for-d2c-brands]
+  ok: []
+  text: |
+    Advocate | Trademarks and IP | LLB
+    New Delhi, India
+    Experience: Associate in an IP practice (2021 - present): trademark searches, filing applications, replying to examination reports and drafting oppositions for startups and D2C brands.
+    Skills: trademark law, trademark search, legal drafting, IP law, legal research
+
+- id: real-estate-broker
+  good: [listing-reels-studio-for-property-brokers, lead-callback-voice-agent-for-developers]
+  ok: [google-profile-care-for-local-shops]
+  text: |
+    Real Estate Consultant | RERA registered agent | Residential sales
+    Hyderabad, Telangana, India
+    About: I help families buy apartments and villas in west Hyderabad. I post listings on property portals and Instagram and take buyers on site visits every weekend.
+    Experience: Founder, property consultancy (2018 - present); Sales Executive at a residential developer (2015 - 2018)
+    Skills: real estate sales, negotiation, site visits, Instagram
+
+- id: presales-telecaller
+  good: [lead-callback-voice-agent-for-developers]
+  ok: [listing-reels-studio-for-property-brokers]
+  text: |
+    Pre-Sales Executive | Real estate | Lead qualification
+    Pune, Maharashtra, India
+    Experience: Pre-Sales Executive at a residential developer (2023 - present): call 120 leads a day from portals and ads, qualify budget and timelines, book site visits and update the CRM. Telecaller in insurance (2021 - 2023).
+    Skills: telecalling, lead qualification, CRM, Hindi, Marathi, English
+
+- id: maths-teacher
+  good: [weekly-practice-tests-for-private-schools]
+  ok: [ai-skills-cohort-in-your-language]
+  text: |
+    TGT Mathematics | CBSE | 9 years of teaching
+    Visakhapatnam, Andhra Pradesh, India
+    Experience: Mathematics Teacher at a CBSE private school (2016 - present): teach classes 6-10, set question papers and worksheets, run remedial classes and parent-teacher meetings.
+    Education: B.Sc, B.Ed
+    Skills: lesson planning, question paper setting, classroom management, Telugu
+
+- id: us-it-recruiter
+  good: [screening-desk-for-us-staffing-firms]
+  ok: [account-research-desk-for-b2b-founders]
+  text: |
+    US IT Recruiter | W2, C2C | Dice and LinkedIn sourcing
+    Hyderabad, Telangana, India
+    Experience: Senior US IT Recruiter (2020 - present): source and screen candidates for US clients, conduct initial screening calls, coordinate interviews, negotiate rates. Bench sales (2018 - 2020).
+    Skills: sourcing, resume screening, boolean search, Dice, Monster, interview scheduling
+
+- id: hr-generalist
+  good: [screening-desk-for-us-staffing-firms]
+  ok: [ai-skills-cohort-in-your-language]
+  text: |
+    HR Executive | Talent acquisition and onboarding | IT services
+    Chennai, Tamil Nadu, India
+    Experience: HR Executive at an IT company (2022 - present): end-to-end hiring for 30 roles a quarter, screening resumes, scheduling interviews, onboarding and payroll inputs.
+    Skills: talent acquisition, HR operations, onboarding, Naukri, LinkedIn Recruiter
+
+- id: video-editor
+  good: [podcast-clip-studio, listing-reels-studio-for-property-brokers]
+  ok: []
+  text: |
+    Video Editor | YouTube, Shorts and Reels | Premiere Pro, After Effects
+    Kochi, Kerala, India
+    Experience: Freelance Video Editor (2021 - present): edit long-form YouTube videos and podcasts and cut them into Shorts and Reels for creators and brands. Video Editor at a digital agency (2019 - 2021).
+    Skills: Premiere Pro, After Effects, DaVinci Resolve, CapCut, color grading, motion graphics
+
+- id: local-digital-marketer
+  good: [google-profile-care-for-local-shops, review-reply-desk-for-restaurants]
+  ok: [listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers]
+  text: |
+    Digital Marketing Executive | SEO, Google My Business, Instagram
+    Coimbatore, Tamil Nadu, India
+    Experience: Digital Marketing Executive at an agency (2022 - present): manage Google Business Profiles for 25 local businesses, reply to reviews, run Instagram pages and local SEO.
+    Skills: local SEO, Google My Business, social media marketing, content writing, Meta ads
+
+- id: saas-sdr
+  good: [account-research-desk-for-b2b-founders]
+  ok: [lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses]
+  text: |
+    Sales Development Representative | B2B SaaS | Outbound
+    Bengaluru, Karnataka, India
+    Experience: SDR at a B2B SaaS startup (2023 - present): research target accounts, write cold emails and LinkedIn messages, book demos for account executives; 140% of meeting quota in 2025.
+    Skills: cold email, LinkedIn Sales Navigator, Apollo, HubSpot CRM, lead generation, prospecting
+
+- id: catalog-executive
+  good: [catalog-desk-for-marketplace-sellers]
+  ok: [google-profile-care-for-local-shops]
+  text: |
+    E-commerce Catalog Executive | Amazon Seller Central, Flipkart Seller Hub
+    Jaipur, Rajasthan, India
+    Experience: Catalog Executive at a D2C ethnic-wear brand (2022 - present): list 300 new products a month on Amazon, Flipkart and Meesho, write titles and bullet points, fix suppressed listings, do bulk uploads in Excel.
+    Skills: catalog management, Amazon Seller Central, Flipkart, Meesho, Excel, product listing
+
+- id: estimation-engineer
+  good: [rfq-to-quote-desk-for-job-shops]
+  ok: []
+  text: |
+    Estimation Engineer | Sheet metal and fabrication | AutoCAD
+    Pune, Maharashtra, India
+    Experience: Estimation Engineer at a fabrication job shop (2020 - present): read customer drawings and RFQs, prepare BOMs and cost estimates, send quotations within 48 hours, follow up with buyers on IndiaMART enquiries.
+    Skills: estimation, costing, AutoCAD, BOM, quotations, Excel, SolidWorks
+
+- id: restaurant-manager
+  good: [review-reply-desk-for-restaurants]
+  ok: [google-profile-care-for-local-shops]
+  text: |
+    Restaurant Manager | Cafe chain | Guest experience
+    Bengaluru, Karnataka, India
+    Experience: Restaurant Manager at a cafe chain with 4 outlets (2021 - present): run daily operations, handle Zomato and Swiggy, respond to guest complaints and online reviews, train service staff.
+    Education: Diploma in Hotel Management
+    Skills: restaurant operations, guest relations, food and beverage, Zomato, Swiggy, team management
+
+- id: hotel-front-office-grad
+  good: [review-reply-desk-for-restaurants]
+  ok: [google-profile-care-for-local-shops]
+  text: |
+    Hotel Management Graduate | Front Office | Guest relations
+    Goa, India
+    Experience: Front Office Associate at a beach resort (2024 - present): check-ins, guest requests, and answering TripAdvisor and Google reviews with the manager. Industrial training at a five-star hotel (2023).
+    Skills: front office operations, guest relations, hospitality, Opera PMS, English, Konkani
+
+- id: frontend-dev-a11y
+  good: [accessibility-audits-for-online-stores]
+  ok: [automation-builds-for-small-businesses, support-answer-agent-for-saas-teams]
+  text: |
+    Front-end Developer | React, Angular | Web accessibility (WCAG 2.2)
+    Remote, India
+    Experience: Front-end Developer at a product company (2021 - present): build React components, fix accessibility issues found in audits, add ARIA and keyboard support, write Playwright tests. UI Developer at a web agency (2019 - 2021).
+    Skills: React, Angular, TypeScript, HTML, CSS, accessibility, WCAG, screen reader testing
+
+- id: ai-engineer
+  good: [support-answer-agent-for-saas-teams, ai-scribe-for-clinic-doctors, lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses]
+  ok: [bank-statement-to-tally-for-ca-firms, account-research-desk-for-b2b-founders, whatsapp-front-desk-for-small-clinics]
+  text: |
+    AI Engineer | RAG, LLM agents, voice AI | Python, FastAPI, LangChain
+    Hyderabad, Telangana, India
+    Experience: AI Engineer at a services company (2024 - present): built RAG assistants on company documents and measured retrieval quality, LLM agents that call APIs, and a voice bot for appointment booking. Software Developer (2021 - 2024).
+    Skills: Python, FastAPI, LangChain, LangGraph, vector databases, prompt engineering, Docker, n8n
+
+- id: ops-nocode
+  good: [automation-builds-for-small-businesses]
+  ok: [account-research-desk-for-b2b-founders, whatsapp-front-desk-for-small-clinics]
+  text: |
+    Operations Executive | Zapier, Make.com, Airtable automations
+    Mumbai, Maharashtra, India
+    Experience: Operations Executive at a marketing agency (2022 - present): automated client onboarding, invoicing and reporting with Zapier and Make, built Airtable bases and Google Sheets dashboards for 6 teams.
+    Skills: Zapier, Make.com, Airtable, Google Sheets, process improvement, project coordination
+
+- id: bcom-fresher
+  good: [catalog-desk-for-marketplace-sellers, google-profile-care-for-local-shops]
+  ok: [gst-reconciliation-autopilot-for-ca-firms, ai-skills-cohort-in-your-language]
+  text: |
+    B.Com final year student | Tally and GST course | Looking for my first job
+    Guntur, Andhra Pradesh, India
+    Education: B.Com (Computers), 2023 - 2026
+    Certifications: Tally Prime with GST
+    Skills: Tally, Excel, typing, Telugu, English
+
+- id: telugu-tech-youtuber
+  good: [ai-skills-cohort-in-your-language]
+  ok: [podcast-clip-studio]
+  text: |
+    Telugu YouTuber | Tech explainers | 80K subscribers
+    Warangal, Telangana, India
+    About: I make simple Telugu videos about phones, apps and AI tools for people who are new to technology. I also run weekend workshops for college students.
+    Experience: Creator of a Telugu tech channel (2020 - present); Lecturer in Computer Science at a degree college (2016 - 2020)
+    Skills: content creation, YouTube, teaching, public speaking, video editing
+
+- id: qa-engineer
+  good: [accessibility-audits-for-online-stores]
+  ok: [support-answer-agent-for-saas-teams]
+  text: |
+    QA Engineer | Manual and automation testing | Selenium, Java
+    Noida, Uttar Pradesh, India
+    Experience: QA Engineer at a SaaS company (2021 - present): write test cases, run regression and cross-browser testing, log defects in Jira; recently started accessibility checks with axe and WCAG checklists.
+    Skills: manual testing, Selenium, Java, Jira, test cases, accessibility testing
+
+- id: us-content-marketer
+  good: [podcast-clip-studio]
+  ok: [account-research-desk-for-b2b-founders, review-reply-desk-for-restaurants]
+  text: |
+    Content Marketing Manager | B2B podcasts and LinkedIn content
+    Austin, Texas, United States
+    Experience: Content Marketing Manager at a B2B software company (2022 - present): produce our weekly interview podcast, repurpose episodes into clips and LinkedIn posts, run the newsletter. Content Writer (2019 - 2022).
+    Skills: content strategy, podcast production, copywriting, LinkedIn, SEO, video editing

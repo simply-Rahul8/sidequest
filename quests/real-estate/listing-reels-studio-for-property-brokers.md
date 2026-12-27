@@ -82,7 +82,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [video editor, content creator, social media manager, real estate agent, property consultant, channel partner, photographer, graphic designer]
-  industries: [real estate, construction, property, media, digital marketing]
+  industries: [real estate, construction, property, digital media, digital marketing]
   skills: [video editing, premiere pro, capcut, after effects, instagram reels, copywriting, photography]
   synonyms: [reels, shorts, broker, realtor, property dealer, rera]
   strong_if:

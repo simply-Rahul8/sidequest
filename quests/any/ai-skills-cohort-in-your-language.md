@@ -79,7 +79,7 @@ hours_min: 6
 start_while_employed: true
 fit:
   roles: [teacher, trainer, lecturer, content creator, youtuber, corporate trainer, ai developer, career counsellor]
-  industries: [education, edtech, training, media, it services]
+  industries: [education, edtech, corporate training, it services]
   skills: [teaching, public speaking, training delivery, chatgpt, prompt engineering, content creation, telugu]
   synonyms: [workshop, bootcamp, upskilling, regional language, vernacular]
   strong_if:

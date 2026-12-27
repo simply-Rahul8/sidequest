@@ -84,7 +84,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [video editor, content creator, youtuber, social media manager, podcast producer, motion designer, marketing executive, automation developer]
-  industries: [media, digital marketing, podcasting, content creation, advertising]
+  industries: [digital media, digital marketing, podcasting, content creation, advertising]
   skills: [video editing, premiere pro, davinci resolve, capcut, after effects, youtube shorts, instagram reels, copywriting, ffmpeg]
   synonyms: [shorts, reels, clips, repurposing, tiktok]
   strong_if:

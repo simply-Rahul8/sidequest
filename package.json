@@ -10,7 +10,8 @@
     "build": "node scripts/build-catalog.ts && vite build",
     "lint:quests": "node scripts/build-catalog.ts --check",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "eval": "node scripts/build-catalog.ts && node scripts/eval.ts"
   },
   "dependencies": {
     "pdfjs-dist": "^6.5.438",

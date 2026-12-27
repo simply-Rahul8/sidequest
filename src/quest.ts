@@ -40,6 +40,8 @@ const BLOCKED_HOSTS = /(^|\.)(outskill\.com|growthschool\.io|chatgpt\.site)$/i
 const TRACKING = /[?&](utm_[a-z]+|ref|aff|affiliate|fbclid|gclid)=/i
 const HTML = /<\/?[a-z][^>]*>/i
 const FILLER = /\b(leverage[sd]?|leveraging|synergy|revolutioni[sz]e|game[- ]changer|seamless(ly)?|cutting[- ]edge|unlock your)\b/i
+// E10: bare words like these match ordinary prose ("industrial training") and drown the real signals
+const GENERIC = /^(technology|media|training|business|services|management|operations)$/i
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const STALE_DAYS = 180
@@ -137,6 +139,9 @@ export function lintQuest(q: any, stem: string, today = new Date()): { errors: s
   for (const k of ['first_10', 'at_target']) str(`scale.${k}`, q.scale?.[k])
   for (const k of ['roles', 'industries', 'skills', 'strong_if']) list(`fit.${k}`, q.fit?.[k])
   if (q.fit?.synonyms !== undefined) list('fit.synonyms', q.fit.synonyms)
+  for (const k of ['roles', 'industries', 'skills', 'synonyms'])
+    for (const t of Array.isArray(q.fit?.[k]) ? q.fit[k] : [])
+      if (GENERIC.test(String(t).trim())) err(`fit.${k}`, `"${t}" is too generic to match on; use a specific phrase such as "corporate training"`)
 
   if (!Array.isArray(q.evidence) || q.evidence.length < 2) err('evidence', 'needs at least 2 dated, linked public signals')
   else q.evidence.forEach((e: any, i: number) => {

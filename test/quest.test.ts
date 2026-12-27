@@ -93,6 +93,11 @@ describe('lintQuest', () => {
     expect(lint(q).errors).toContain('ad_test: costs more than the whole start budget')
   })
 
+  it('rejects fit terms too generic to match on (E10)', () => {
+    const q = base(); q.fit.industries = ['training', 'corporate training']
+    expect(lint(q).errors).toEqual(['fit.industries: "training" is too generic to match on; use a specific phrase such as "corporate training"'])
+  })
+
   it('rejects a reversed price range and an unknown unit', () => {
     const q = base(); q.price.in = { amount: [40000, 15000], unit: 'weekly', source: 'estimate' }
     const { errors } = lint(q)

@@ -82,7 +82,7 @@ hours_min: 8
 start_while_employed: true
 fit:
   roles: [teacher, academic coordinator, principal, school administrator, tutor, content developer, subject matter expert, edtech sales executive]
-  industries: [education, schools, edtech, coaching, training]
+  industries: [education, schools, edtech, coaching]
   skills: [lesson planning, question paper setting, assessment, google forms, cbse, state board, parent communication, excel]
   synonyms: [worksheets, unit tests, school erp, b.ed, k-12]
   strong_if:
