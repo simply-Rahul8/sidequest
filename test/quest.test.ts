@@ -55,6 +55,11 @@ describe('lintQuest', () => {
     expect(warnings).toContain('evidence[1].checked: older than 180 days, re-check it')
   })
 
+  it('accepts the Indian date just after midnight, while UTC is still on the day before', () => {
+    const q = base(); q.evidence[0].checked = '2026-12-28'
+    expect(lintQuest(q, q.id, new Date('2026-12-27T18:39:00Z')).errors).toEqual([])
+  })
+
   it('requires the id to match the file name', () => {
     expect(lintQuest(base(), 'other-name', today).errors).toContain('id: must match the file name (other-name.md)')
   })

@@ -156,7 +156,8 @@ export function lintQuest(q: any, stem: string, today = new Date()): { errors: s
     url(`${p}.url`, e?.url)
     const d = new Date(String(e?.checked))
     if (!DATE.test(String(e?.checked)) || isNaN(+d)) return err(`${p}.checked`, 'must be a YYYY-MM-DD date')
-    if (+d > +today) err(`${p}.checked`, 'is in the future')
+    // A day of slack: a date written in India just after midnight is still "tomorrow" in UTC until 05:30.
+    if (+d > +today + 864e5) err(`${p}.checked`, 'is in the future')
     else if ((+today - +d) / 864e5 > STALE_DAYS) warnings.push(`${p}.checked: older than ${STALE_DAYS} days, re-check it`)
   })
 

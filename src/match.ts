@@ -95,7 +95,8 @@ function diverse(pool: Match[], n: number): Match[] {
 
 const RELAX = ['hours', 'budget', 'region', 'keep_job'] as const
 
-// Ten picks: up to 3 stretch quests one level up and the rest at or below the member's level (E14).
+// Ten picks: up to 3 stretch quests above the member's level and the rest at or below it (E14). A stretch is one level
+// up, or two when the profile matches it: a medical scribe should see the AI-scribe app even before learning to code.
 // Chips that leave fewer than ten are relaxed in order, and the caller says which (E15).
 // `pool` is every quest that passed the chips, best first: the AI shortlist is drawn from it.
 export function pick(ranked: Match[], chips: Chips = {}, n = 10): { picks: Match[]; relaxed: string[]; pool: Match[] } {
@@ -113,7 +114,7 @@ export function pick(ranked: Match[], chips: Chips = {}, n = 10): { picks: Match
   const away = (m: Match) => relaxed.includes('region') && !m.quest.regions.includes('global')
   const pool = ranked.filter(fits).map(m => (away(m) ? { ...m, score: m.score / 2 } : m)).sort(byScore)
   const level = chips.level ?? 2
-  const stretch = level < 3 ? diverse(pool.filter(m => m.quest.level === level + 1), 3) : []
+  const stretch = level < 3 ? diverse(pool.filter(m => m.quest.level === level + 1 || (m.quest.level > level && m.score > 0)), 3) : []
   const picks = [...diverse(pool.filter(m => m.quest.level <= level), n - stretch.length), ...stretch]
   for (const m of pool) if (picks.length < n && !picks.includes(m)) picks.push(m)
   return { picks: picks.map(m => ({ ...m, stretch: m.quest.level > level })).sort(byScore), relaxed, pool }

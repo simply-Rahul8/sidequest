@@ -4,7 +4,7 @@
 
 - id: ca-article-pune
   good: [gst-reconciliation-autopilot-for-ca-firms, bank-statement-to-tally-for-ca-firms]
-  ok: []
+  ok: [payroll-compliance-desk-for-small-employers]
   text: |
     CA Inter qualified | Articled assistant | GST, audit and Tally
     Pune, Maharashtra, India
@@ -70,7 +70,7 @@
     Skills: real estate sales, negotiation, site visits, Instagram
 
 - id: presales-telecaller
-  good: [lead-callback-voice-agent-for-developers]
+  good: [lead-callback-voice-agent-for-developers, cod-order-confirmation-desk]
   ok: [listing-reels-studio-for-property-brokers]
   text: |
     Pre-Sales Executive | Real estate | Lead qualification
@@ -90,7 +90,7 @@
 
 - id: us-it-recruiter
   good: [screening-desk-for-us-staffing-firms]
-  ok: [account-research-desk-for-b2b-founders]
+  ok: [account-research-desk-for-b2b-founders, resume-and-linkedin-makeovers-for-students]
   text: |
     US IT Recruiter | W2, C2C | Dice and LinkedIn sourcing
     Hyderabad, Telangana, India
@@ -98,8 +98,8 @@
     Skills: sourcing, resume screening, boolean search, Dice, Monster, interview scheduling
 
 - id: hr-generalist
-  good: [screening-desk-for-us-staffing-firms]
-  ok: [ai-skills-cohort-in-your-language]
+  good: [screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers]
+  ok: [ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     HR Executive | Talent acquisition and onboarding | IT services
     Chennai, Tamil Nadu, India
@@ -135,7 +135,7 @@
 
 - id: catalog-executive
   good: [catalog-desk-for-marketplace-sellers]
-  ok: [google-profile-care-for-local-shops]
+  ok: [google-profile-care-for-local-shops, cod-order-confirmation-desk]
   text: |
     E-commerce Catalog Executive | Amazon Seller Central, Flipkart Seller Hub
     Jaipur, Rajasthan, India
@@ -153,7 +153,7 @@
 
 - id: restaurant-manager
   good: [review-reply-desk-for-restaurants]
-  ok: [google-profile-care-for-local-shops]
+  ok: [google-profile-care-for-local-shops, homestay-cohosting-desk]
   text: |
     Restaurant Manager | Cafe chain | Guest experience
     Bengaluru, Karnataka, India
@@ -162,7 +162,7 @@
     Skills: restaurant operations, guest relations, food and beverage, Zomato, Swiggy, team management
 
 - id: hotel-front-office-grad
-  good: [review-reply-desk-for-restaurants]
+  good: [review-reply-desk-for-restaurants, homestay-cohosting-desk]
   ok: [google-profile-care-for-local-shops]
   text: |
     Hotel Management Graduate | Front Office | Guest relations
@@ -227,7 +227,7 @@
     Skills: manual testing, Selenium, Java, Jira, test cases, accessibility testing
 
 - id: us-content-marketer
-  good: [podcast-clip-studio]
+  good: [podcast-clip-studio, linkedin-ghostwriting-for-founders]
   ok: [account-research-desk-for-b2b-founders, review-reply-desk-for-restaurants]
   text: |
     Content Marketing Manager | B2B podcasts and LinkedIn content

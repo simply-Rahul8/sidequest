@@ -74,6 +74,16 @@ describe('pick (E12, E14, E15)', () => {
     expect(picks.filter(m => m.quest.field === 'finance')).toHaveLength(2)
   })
 
+  it('lets a quest two levels up in as a stretch only when the profile matches it (E14)', () => {
+    const list = ranked([...Array(9).fill([1]), [2], [3], [3]])
+    list[11] = { ...list[11], score: 0 }
+    const { picks } = pick(list, { level: 1 })
+    const ids = picks.map(m => m.quest.id)
+    expect(ids).toContain('q10')
+    expect(ids).not.toContain('q11')
+    expect(picks.find(m => m.quest.id === 'q10')?.stretch).toBe(true)
+  })
+
   it('fills from other levels when a level runs short, and always returns 10', () => {
     const { picks } = pick(ranked([...Array(4).fill([1]), ...Array(8).fill([3])]), { level: 1 })
     expect(picks).toHaveLength(10)
