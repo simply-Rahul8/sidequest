@@ -117,7 +117,7 @@
 
 - id: local-digital-marketer
   good: [google-profile-care-for-local-shops, review-reply-desk-for-restaurants]
-  ok: [listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, ad-creative-testing-studio-for-d2c-brands]
+  ok: [listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, ad-creative-testing-studio-for-d2c-brands, one-day-websites-for-local-businesses]
   text: |
     Digital Marketing Executive | SEO, Google My Business, Instagram
     Coimbatore, Tamil Nadu, India
@@ -126,7 +126,7 @@
 
 - id: saas-sdr
   good: [account-research-desk-for-b2b-founders]
-  ok: [lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses]
+  ok: [lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses, overseas-buyer-lists-for-small-exporters]
   text: |
     Sales Development Representative | B2B SaaS | Outbound
     Bengaluru, Karnataka, India
@@ -135,7 +135,7 @@
 
 - id: catalog-executive
   good: [catalog-desk-for-marketplace-sellers]
-  ok: [google-profile-care-for-local-shops, cod-order-confirmation-desk]
+  ok: [google-profile-care-for-local-shops, cod-order-confirmation-desk, product-photo-studio-for-online-sellers]
   text: |
     E-commerce Catalog Executive | Amazon Seller Central, Flipkart Seller Hub
     Jaipur, Rajasthan, India
@@ -172,7 +172,7 @@
 
 - id: frontend-dev-a11y
   good: [accessibility-audits-for-online-stores]
-  ok: [automation-builds-for-small-businesses, support-answer-agent-for-saas-teams]
+  ok: [automation-builds-for-small-businesses, support-answer-agent-for-saas-teams, one-day-websites-for-local-businesses]
   text: |
     Front-end Developer | React, Angular | Web accessibility (WCAG 2.2)
     Remote, India
@@ -181,7 +181,7 @@
 
 - id: ai-engineer
   good: [support-answer-agent-for-saas-teams, ai-scribe-for-clinic-doctors, lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses]
-  ok: [bank-statement-to-tally-for-ca-firms, account-research-desk-for-b2b-founders, whatsapp-front-desk-for-small-clinics]
+  ok: [bank-statement-to-tally-for-ca-firms, account-research-desk-for-b2b-founders, whatsapp-front-desk-for-small-clinics, maintenance-log-app-for-small-factories]
   text: |
     AI Engineer | RAG, LLM agents, voice AI | Python, FastAPI, LangChain
     Hyderabad, Telangana, India
