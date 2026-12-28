@@ -6,6 +6,8 @@ import { amountText, dateText, host, marketFor, money, num, paragraphs, priceTex
 import { CopyButton, Icon } from './ui.tsx'
 import type { AiPick } from './check.ts'
 import { LaunchKit } from './LaunchKit.tsx'
+import { FirstMessage } from './FirstMessage.tsx'
+import type { Me } from './account.tsx'
 
 export const REPO = 'https://github.com/simply-Rahul8/sidequest'
 const FIELD: Record<Quest['field'], string> = {
@@ -31,7 +33,7 @@ export function Excerpt({ text, terms }: { text: string; terms: string[] }) {
 // Matched terms as the profile wrote them: "CBSE", not the quest's "cbse".
 const asWritten = (text: string, terms: string[]) => [...new Set(terms.map(t => marks(text, [t]).find(r => r.hit)?.text ?? t))]
 
-type Props = { m: Match; n: number; region: 'IN' | 'global'; text: string; ai?: AiPick }
+type Props = { m: Match; n: number; region: 'IN' | 'global'; text: string; ai?: AiPick; me?: Me | null; onMe?: (me: Me) => void }
 const FIT = { strong: 'Strong fit', good: 'Good fit', stretch: 'Stretch' }
 
 export function Summary({ m, n, region, text, ai }: Props) {
@@ -72,13 +74,13 @@ export function QuestCard(props: Props) {
     <li>
       <details className="quest">
         <summary><Summary {...props} /><Icon name="chevron" className="chev" /></summary>
-        <Playbook q={props.m.quest} market={marketFor(props.m.quest, props.region)} text={props.text} />
+        <Playbook q={props.m.quest} market={marketFor(props.m.quest, props.region)} text={props.text} me={props.me} onMe={props.onMe} />
       </details>
     </li>
   )
 }
 
-function Playbook({ q, market, text }: { q: Quest; market: Market; text: string }) {
+function Playbook({ q, market, text, me, onMe }: { q: Quest; market: Market; text: string; me?: Me | null; onMe?: (me: Me) => void }) {
   const price = q.price[market]!
   const math = q.math?.[market]
   const sold = price.unit === 'month' || price.unit === 'year' ? 'Customers' : 'Sales a year'
@@ -124,11 +126,7 @@ function Playbook({ q, market, text }: { q: Quest; market: Market; text: string 
         <section>
           <h3>First customers</h3>
           <p>{q.first_customers}</p>
-          <div className="message">
-            <p className="label">First message</p>
-            <p>{q.opening_line}</p>
-            <CopyButton text={q.opening_line} />
-          </div>
+          <FirstMessage q={q} text={text} me={me} onMe={onMe} />
         </section>
 
         <section>

@@ -1,6 +1,7 @@
-// The free AI run (E16-E22, E28): one fixed task, "personalize", on Workers AI. The member's daily tokens and the shared
-// Neuron pool are reserved before the call and settled to what it really used; a run with no usable answer costs the
-// member nothing. The browser checks every answer the same way for every AI path (src/check.ts).
+// The free AI runs (E16-E22, E28): two fixed tasks on Workers AI, "personalize" and "rewrite my first message". The
+// member's daily tokens and the shared Neuron pool are reserved before the call and settled to what it really used; a run
+// with no usable answer costs the member nothing. The browser checks every answer the same way for every AI path.
+import { MESSAGE_SCHEMA, messagePrompt, type MessageBrief } from '../src/message.ts'
 import { SCHEMA, prompt, type Brief } from '../src/prompt.ts'
 import type { Env } from './types.ts'
 import { json, utcDay } from './util.ts'
@@ -8,6 +9,7 @@ import { json, utcDay } from './util.ts'
 export const TEXT_MAX = 8000
 const CANDIDATES_MAX = 20
 export const OUT_MAX = 1600
+export const MESSAGE_OUT = 800 // a short message, plus gpt-oss's low-effort thinking
 const MODELS_TRIED = 2
 // $ per million input and output tokens in Cloudflare's model catalog (checked 2026-12-27); 1,000 Neurons cost $0.011 (E19).
 // Used only for the reservation; settling uses the Neurons Cloudflare reports with each answer.
@@ -23,50 +25,70 @@ const neuronsFor = (model: string, input: number, output: number) => {
   return Math.ceil((input * i + output * o) / 1e6 / 0.000011)
 }
 
-// The quest list comes from the app's own catalog, so the prompt can only ever describe real quests (E28).
-let catalog: Promise<Map<string, Brief>> | undefined
-function quests(env: Env, req: Request): Promise<Map<string, Brief>> {
-  catalog ??= env.ASSETS.fetch(new URL('/catalog-ai.json', req.url).toString())
-    .then(r => r.json() as Promise<Brief[]>)
-    .then(list => new Map(list.map(q => [q.id, q])))
-    .catch(e => { catalog = undefined; throw e })
-  return catalog
+// The quests come from the app's own catalogs, so a prompt can only ever describe real quests (E28). Each task reads only
+// the slim file it needs, once per isolate.
+const catalogs = new Map<string, Promise<Map<string, unknown>>>()
+function quests<T>(env: Env, req: Request, file: string): Promise<Map<string, T>> {
+  let c = catalogs.get(file)
+  if (!c) {
+    c = env.ASSETS.fetch(new URL(file, req.url).toString())
+      .then(r => r.json() as Promise<{ id: string }[]>)
+      .then(list => new Map(list.map(q => [q.id, q])))
+      .catch(e => { catalogs.delete(file); throw e })
+    catalogs.set(file, c)
+  }
+  return c as Promise<Map<string, T>>
 }
 
 // Tried in order on every run (E21); an empty AI_MODELS switches the free AI off (E22).
 // shortcut: no daily health check of the models; add a cron if the first model starts failing often
 export const models = (env: Env) => (env.AI_MODELS ?? '').split(',').map(m => m.trim()).filter(Boolean).slice(0, MODELS_TRIED)
 
-// Models put their JSON in different fields; an answer without a picks array is a failure (E20, E58).
-function parse(out: any): unknown {
+// Models put their JSON in different fields; an answer that isn't the task's shape is a failure (E20, E58).
+function parse(out: any, valid: (j: any) => boolean): unknown {
   const r = out?.response ?? out?.output_text ?? out?.choices?.[0]?.message?.content
   try {
     const j = typeof r === 'string' ? JSON.parse(r.replace(/^\s*```(?:json)?|```\s*$/g, '')) : r
-    return Array.isArray(j?.picks) ? j : null
+    return valid(j) ? j : null
   } catch {
     return null
   }
 }
 
 export async function personalize(req: Request, env: Env, member: string): Promise<Response> {
-  const tried = models(env)
-  if (!tried.length) return json({ error: 'off' }, 503)
-  const body =(await req.json().catch(() => null)) as { text?: unknown; candidates?: unknown } | null
+  if (!models(env).length) return json({ error: 'off' }, 503)
+  const body = (await req.json().catch(() => null)) as { text?: unknown; candidates?: unknown } | null
   const text = typeof body?.text === 'string' ? body.text.trim() : ''
   const ids: unknown[] = Array.isArray(body?.candidates) ? body.candidates : []
   if (!text || text.length > TEXT_MAX || !ids.length || ids.length > CANDIDATES_MAX || new Set(ids).size !== ids.length) {
     return json({ error: 'bad request' }, 400)
   }
-  const known = await quests(env, req)
+  const known = await quests<Brief>(env, req, '/catalog-ai.json')
   const list = ids.map(id => (typeof id === 'string' ? known.get(id) : undefined))
   if (list.some(q => !q)) return json({ error: 'bad request' }, 400)
+  const out = await freeRun(env, member, prompt(text, list as Brief[]), SCHEMA, j => Array.isArray(j?.picks), OUT_MAX)
+  return out instanceof Response ? out : json({ ...out, candidates: ids })
+}
 
-  const messages = prompt(text, list as Brief[])
+// Rewrite my first message (roadmap step 7): one quest's opening line, rewritten from the member's profile.
+export async function rewrite(req: Request, env: Env, member: string): Promise<Response> {
+  if (!models(env).length) return json({ error: 'off' }, 503)
+  const body = (await req.json().catch(() => null)) as { text?: unknown; quest?: unknown } | null
+  const text = typeof body?.text === 'string' ? body.text.trim() : ''
+  const q = typeof body?.quest === 'string' ? (await quests<MessageBrief>(env, req, '/catalog-msg.json')).get(body.quest) : undefined
+  if (!text || text.length > TEXT_MAX || !q) return json({ error: 'bad request' }, 400)
+  const out = await freeRun(env, member, messagePrompt(text, q), MESSAGE_SCHEMA, j => typeof j?.message === 'string' && !!j.message.trim(), MESSAGE_OUT)
+  return out instanceof Response ? out : json(out)
+}
+
+// One run of a fixed task: reserve the member's tokens and the pool, try the models in order, settle to real usage.
+async function freeRun(env: Env, member: string, messages: { role: string; content: string }[], schema: object, valid: (j: any) => boolean, outMax: number) {
+  const tried = models(env)
   const input = Math.ceil(messages.reduce((n, m) => n + m.content.length, 0) / 3) // generous: a token is 3-4 characters
   const quota = Number(env.QUOTA_TOKENS)
   const cap = Number(env.POOL_NEURONS)
   const day = utcDay()
-  const hold = { tokens: input + OUT_MAX, neurons: Math.ceil(Math.max(...tried.map(m => neuronsFor(m, input, OUT_MAX))) * 1.1) }
+  const hold = { tokens: input + outMax, neurons: Math.ceil(Math.max(...tried.map(m => neuronsFor(m, input, outMax))) * 1.1) }
 
   // E16: each reservation is one conditional statement, so double clicks and parallel tabs can't overspend.
   // shortcut: no IP cap (Indian mobile networks share IPs) and the pool cap keeps abuse at $0 (E27); add one if abuse appears
@@ -93,13 +115,13 @@ export async function personalize(req: Request, env: Env, member: string): Promi
   for (const model of tried) {
     try {
       const out = (await env.AI.run(model, {
-        messages, response_format: { type: 'json_schema', json_schema: SCHEMA }, max_tokens: OUT_MAX,
+        messages, response_format: { type: 'json_schema', json_schema: schema }, max_tokens: outMax,
         // gpt-oss reasons before answering; at its default effort it spent all 1,200 output tokens thinking (E58).
         ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }),
       })) as any
       const u = out?.usage ?? {}
-      neurons += Math.ceil(u.neurons ?? neuronsFor(model, u.prompt_tokens ?? input, u.completion_tokens ?? OUT_MAX))
-      const result = parse(out)
+      neurons += Math.ceil(u.neurons ?? neuronsFor(model, u.prompt_tokens ?? input, u.completion_tokens ?? outMax))
+      const result = parse(out, valid)
       if (result) { answer = { model, result, tokens: (u.prompt_tokens ?? input) + (u.completion_tokens ?? 0) }; break }
     } catch (e) {
       // Cloudflare refuses once the account's free daily Neurons are used up (E18); other errors move to the next model (E21).
@@ -118,5 +140,5 @@ export async function personalize(req: Request, env: Env, member: string): Promi
   }
   await env.DB.prepare('UPDATE pool SET neurons = MAX(0, neurons + ?2) WHERE day = ?1').bind(day, neurons - hold.neurons).run()
   if (!answer) return json({ error: 'model' }, 502)
-  return json({ model: answer.model, result: answer.result, candidates: ids, tokensLeft: Math.max(0, quota - (row?.tokens ?? 0)) })
+  return { model: answer.model, result: answer.result, tokensLeft: Math.max(0, quota - (row?.tokens ?? 0)) }
 }

@@ -4,6 +4,7 @@ dist/
 .dev.vars
 public/catalog.json
 public/catalog-ai.json
+public/catalog-msg.json
 linkcheck.md
 my10/
 *.log

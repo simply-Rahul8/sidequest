@@ -11,6 +11,23 @@ const FITS = ['strong', 'good', 'stretch']
 const squash = (s: string) => s.toLowerCase().replace(/[\s"“”'‘’]/g, '')
 export const LINKS = /\bhttps?:\/\/\S+|\bwww\.\S+/gi
 
+// The figures a buyer would read as a promise or a credential: amounts, percentages, multiples and years. A written answer
+// (launch kit, first message) may use only those its prompt contains; the rest are listed for the member to check.
+const FIGURES = /(?:[₹$]|\b(?:rs\.?|inr|usd) ?)\d[\d,.]*(?: ?(?:k|lakhs?|crores?|cr|million|mn)\b)?|\b\d[\d,.]*(?: ?(?:%|percent\b|x\b|times\b|lakhs?\b|crores?\b|years?\b))/gi
+const SCALE: Record<string, number> = { k: 1e3, lakh: 1e5, lakhs: 1e5, crore: 1e7, crores: 1e7, cr: 1e7, million: 1e6, mn: 1e6 }
+const plain = (n: string) => Number(n.replace(/,/g, '').replace(/\.$/, ''))
+// An amount is known when its value is anywhere in the prompt (₹15k is ₹15,000, the top of "₹15,000–40,000" has no ₹);
+// a percentage, multiple or number of years only when the prompt states it with the same unit.
+const figureKey = (f: string) => {
+  const n = plain(/\d[\d,.]*/.exec(f)![0])
+  const unit = /%|percent/i.test(f) ? '%' : /\d ?(x|times)\b/i.test(f) ? 'x' : /years?\b/i.test(f) ? 'y' : ''
+  return `${unit}${unit ? n : n * (SCALE[/(k|lakhs?|crores?|cr|million|mn)\b/i.exec(f.replace(/^\D+/, ''))?.[1].toLowerCase() ?? ''] ?? 1)}`
+}
+export function unknownFigures(inputs: string): (text: string) => string[] {
+  const known = new Set([...(inputs.match(FIGURES) ?? []).map(figureKey), ...(inputs.match(/\d[\d,.]*/g) ?? []).map(n => `${plain(n)}`)])
+  return text => (text.match(FIGURES) ?? []).filter(f => !known.has(figureKey(f))).map(f => f.trim())
+}
+
 export const parse = (raw: unknown) => (typeof raw === 'string' ? outer(raw) : raw) as { tag?: unknown; who?: unknown; picks?: unknown } | null
 
 // A pasted reply (copy-prompt, or the Claude Code skill). Its tag names the shortlist the prompt was numbered from, and

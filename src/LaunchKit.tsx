@@ -6,13 +6,11 @@ import { money, PER, type Market } from './format.ts'
 import { KIT_SCHEMA, checkKit, kitMarkdown, kitPasteable, kitPrompt, kitTag, readKit, tiers, type Kit } from './kit.ts'
 import { OwnAi, withinPaste, type AiTask, type OwnMode } from './OwnAi.tsx'
 import type { Quest } from './quest.ts'
+import { SAVED_KIT, loadSaved, save } from './saved.ts'
 import { CopyButton } from './ui.tsx'
 
-export const SAVED_KIT = 'sq_kit'
 type Saved = { market: Market; kit: Kit; model: string; via: OwnMode }
-const savedKits = (): Record<string, Saved> => {
-  try { return JSON.parse(sessionStorage.getItem(SAVED_KIT) ?? '{}') ?? {} } catch { return {} }
-}
+const whole = (s: any) => [s?.kit?.plan, s?.kit?.messages, s?.kit?.pricing, s?.kit?.unchecked, s?.kit?.landing?.benefits, s?.kit?.landing?.steps, s?.kit?.landing?.faq].every(Array.isArray)
 
 function kitTask(q: Quest, market: Market, text: string): AiTask<Kit> {
   const { sent } = prepare(text)
@@ -33,19 +31,14 @@ function kitTask(q: Quest, market: Market, text: string): AiTask<Kit> {
 }
 
 export function LaunchKit({ q, market, text }: { q: Quest; market: Market; text: string }) {
-  // Checked when read back, like the saved ranking (E80): only this page writes it, but a tab can outlive an update.
-  const [made, setMade] = useState<Saved | null>(() => {
-    const s = savedKits()[q.id]
-    const k = s?.kit
-    return [k?.plan, k?.messages, k?.pricing, k?.unchecked, k?.landing?.benefits, k?.landing?.steps, k?.landing?.faq].every(Array.isArray) ? s : null
-  })
+  const [made, setMade] = useState(() => loadSaved<Saved>(SAVED_KIT, q.id, whole))
   const [mode, setMode] = useState<OwnMode | null>(null)
   const kit = made?.market === market ? made : null
   function done(k: Kit, model: string, via: OwnMode) {
     const s = { market, kit: k, model, via }
     setMade(s)
     setMode(null)
-    try { sessionStorage.setItem(SAVED_KIT, JSON.stringify({ ...savedKits(), [q.id]: s })) } catch { /* private mode */ }
+    save(SAVED_KIT, q.id, s)
   }
   const open = (m: OwnMode, label: string) => <button type="button" className="textlink" onClick={() => setMode(m)}>{label}</button>
 

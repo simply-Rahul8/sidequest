@@ -1,10 +1,11 @@
-// The free AI run from the browser: contact details removed (E6), long profiles trimmed (E7), then the Worker's fixed task.
+// The free AI runs from the browser: contact details removed (E6), long profiles trimmed (E7), then one of the Worker's
+// fixed tasks, personalize or rewrite a first message.
 import { redact } from './redact.ts'
 
 export type AiError = 'signin' | 'allowance' | 'pool' | 'failed'
-export type AiOutcome =
-  | { ok: true; result: unknown; candidates: string[]; model: string; tokensLeft: number; sent: string; removed: number }
-  | { ok: false; error: AiError }
+type Run = { result: unknown; model: string; tokensLeft: number; sent: string; removed: number }
+export type AiOutcome = ({ ok: true; candidates: string[] } & Run) | { ok: false; error: AiError }
+export type RewriteOutcome = ({ ok: true } & Run) | { ok: false; error: AiError }
 
 const MAX = 8000
 // E7: very long profiles keep their top (headline, about, recent roles) and their end (the PDF's sidebar of skills).
@@ -15,19 +16,17 @@ export const prepare = (profile: string) => {
   return { sent: trim(r.text.trim()), removed: r.removed }
 }
 
-export async function personalize(profile: string, candidates: string[]): Promise<AiOutcome> {
+async function run(path: string, profile: string, payload: object) {
   const { sent, removed } = prepare(profile)
   try {
-    const res = await fetch('/api/ai/personalize', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: sent, candidates }),
-    })
+    const res = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: sent, ...payload }) })
     const body = await res.json()
-    if (res.ok) return { ok: true, ...body, sent, removed }
-    if (res.status === 401) return { ok: false, error: 'signin' }
-    return { ok: false, error: body?.error === 'allowance' || body?.error === 'pool' ? body.error : 'failed' }
+    if (res.ok) return { ok: true as const, ...body, sent, removed }
+    if (res.status === 401) return { ok: false as const, error: 'signin' as const }
+    return { ok: false as const, error: body?.error === 'allowance' || body?.error === 'pool' ? (body.error as AiError) : 'failed' as const }
   } catch {
-    return { ok: false, error: 'failed' }
+    return { ok: false as const, error: 'failed' as const }
   }
 }
+export const personalize = (profile: string, candidates: string[]): Promise<AiOutcome> => run('/api/ai/personalize', profile, { candidates })
+export const rewrite = (profile: string, quest: string): Promise<RewriteOutcome> => run('/api/ai/message', profile, { quest })

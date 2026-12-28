@@ -60,7 +60,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
     setAskOpen(true)
     setTimeout(() => document.querySelector<HTMLInputElement>('.side .questions input')?.focus())
   }
-  const card = (m: Match, n: number, ai?: AiPick) => <QuestCard key={m.quest.id} m={m} n={n} region={region} text={text} ai={ai} />
+  const card = (m: Match, n: number, ai?: AiPick) => <QuestCard key={m.quest.id} m={m} n={n} region={region} text={text} ai={ai} me={me} onMe={onMe} />
 
   // A personalized list belongs to the text and settings it was made from; change either and the keyword list returns.
   const [personal, setPersonal] = useState<Personal | null>(savedAi)

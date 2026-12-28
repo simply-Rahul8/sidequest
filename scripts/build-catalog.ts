@@ -4,6 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'n
 import { join, basename, relative } from 'node:path'
 import { parseQuestFile, lintQuest, questMath, nearDuplicates, type Quest } from '../src/quest.ts'
 import { brief } from '../src/prompt.ts'
+import { messageBrief } from '../src/message.ts'
 
 const root = join(import.meta.dirname, '..')
 const questDir = join(root, 'quests')
@@ -45,5 +46,6 @@ if (!process.argv.includes('--check')) {
   const catalog = quests.sort((a, b) => a.id.localeCompare(b.id)).map(q => ({ ...q, math: questMath(q) }))
   writeFileSync(join(root, 'public', 'catalog.json'), JSON.stringify(catalog))
   writeFileSync(join(root, 'public', 'catalog-ai.json'), JSON.stringify(catalog.map(brief)))
+  writeFileSync(join(root, 'public', 'catalog-msg.json'), JSON.stringify(catalog.map(messageBrief)))
 }
 console.log(`✓ ${quests.length} quest(s) passed`)

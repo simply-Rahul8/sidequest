@@ -1,5 +1,5 @@
 // The Worker answers /auth/* and /api/*; every other path is the built app, served straight from ./dist (plan: Architecture).
-import { models, personalize } from './ai.ts'
+import { models, personalize, rewrite } from './ai.ts'
 import { callback, member, signIn, signOut, unavailable } from './auth.ts'
 import type { Env } from './types.ts'
 import { json, nextReset, utcDay } from './util.ts'
@@ -16,9 +16,11 @@ export default {
       case 'POST /auth/logout': return signOut()
       case 'GET /api/me': return me(req, env, enabled)
       case 'POST /api/me/delete': return deleteMe(req, env)
-      case 'POST /api/ai/personalize': {
+      case 'POST /api/ai/personalize':
+      case 'POST /api/ai/message': {
         const id = await member(req, env)
-        return id ? personalize(req, env, id) : json({ error: 'signin' }, 401)
+        if (!id) return json({ error: 'signin' }, 401)
+        return url.pathname === '/api/ai/message' ? rewrite(req, env, id) : personalize(req, env, id)
       }
     }
     return json({ error: 'not found' }, 404)

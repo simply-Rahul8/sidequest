@@ -3,8 +3,9 @@ import { DatabaseSync } from 'node:sqlite'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import worker from '../worker/index.ts'
-import { OUT_MAX } from '../worker/ai.ts'
+import { MESSAGE_OUT, OUT_MAX } from '../worker/ai.ts'
 import { brief, prompt } from '../src/prompt.ts'
+import { MESSAGE_SCHEMA, messageBrief, messagePrompt } from '../src/message.ts'
 import { utcDay } from '../worker/util.ts'
 import type { D1Statement, Env } from '../worker/types.ts'
 import { parseQuestFile, type Quest } from '../src/quest.ts'
@@ -15,6 +16,10 @@ const QUESTS = [
   { id: 'reels-studio', title: 'Reels studio for brokers', one_liner: 'You edit listing reels.', level: 1, fit: { roles: ['video editor'], industries: ['real estate'] } },
   { id: 'clinic-desk', title: 'WhatsApp desk for clinics', one_liner: 'You run a clinic assistant.', level: 2, fit: { roles: ['clinic manager'], industries: ['healthcare'] } },
 ] as unknown as Quest[]
+const MESSAGES = [
+  { id: 'gst-desk', title: 'GST desk for CA firms', buyer: 'CA firms', problem: 'Matching takes days.', opening_line: 'Can I match your GST for a month, free?' },
+  { id: 'clinic-desk', title: 'WhatsApp desk for clinics', buyer: 'Clinic doctors', problem: 'Patients cannot get through.', opening_line: 'Doctor, can I answer your patients on WhatsApp?' },
+]
 const answer = (neurons = 40) => ({
   response: JSON.stringify({ who: 'You know GST work.', picks: [{ n: 1, fit: 'strong', why: [{ point: 'GST work', quote: 'GST returns' }] }] }),
   usage: { prompt_tokens: 900, completion_tokens: 300, total_tokens: 1200, neurons },
@@ -32,7 +37,10 @@ function setup(over: Partial<Env> = {}) {
   const env: Env = {
     DB: { prepare: sql => statement(sql) },
     AI: { run: vi.fn(async () => answer()) },
-    ASSETS: { fetch: async (u: string) => (new URL(u).pathname === '/catalog-ai.json' ? Response.json(QUESTS) : new Response('', { status: 404 })) },
+    ASSETS: { fetch: async (u: string) => {
+      const file = new URL(u).pathname
+      return file === '/catalog-ai.json' ? Response.json(QUESTS) : file === '/catalog-msg.json' ? Response.json(MESSAGES) : new Response('', { status: 404 })
+    } },
     APP_ORIGIN: ORIGIN, GITHUB_CLIENT_ID: 'client-id', GITHUB_CLIENT_SECRET: 'client-secret', SESSION_SECRET: 'test-session-secret',
     QUOTA_TOKENS: '12000', POOL_NEURONS: '9000', AI_MODELS: 'model-a, model-b', ...over,
   }
@@ -305,5 +313,61 @@ describe('free AI run (E16-E22, E28)', () => {
     expect(await (await run(env, session)).json()).toEqual({ error: 'pool' })
     expect(db.prepare('SELECT neurons FROM pool').get()).toEqual({ neurons: 9000 })
     expect(db.prepare('SELECT tokens FROM usage').get()).toEqual({ tokens: 0 })
+  })
+})
+
+describe('rewrite my first message on the free pool (roadmap step 7)', () => {
+  const PROFILE = 'Front office executive at a dental clinic. Handles patient calls and WhatsApp bookings.'
+  const ask = (env: Env, session: string, body: unknown = { text: PROFILE, quest: 'clinic-desk' }) =>
+    call(env, '/api/ai/message', { method: 'POST', headers: { Cookie: session, Origin: ORIGIN }, body: JSON.stringify(body) })
+  const written = (message: unknown = 'Doctor, I run a clinic front desk every day. Can I answer your patients on WhatsApp?') =>
+    ({ response: JSON.stringify({ message }), usage: { prompt_tokens: 500, completion_tokens: 100, neurons: 12 } })
+
+  it('needs a signed-in member, a real quest and a profile, and switches off with the free AI', async () => {
+    const { env } = setup()
+    expect((await ask(env, '')).status).toBe(401)
+    github()
+    const { session } = await signIn(env)
+    expect((await ask(env, session, { text: PROFILE, quest: 'made-up' })).status).toBe(400)
+    expect((await ask(env, session, { text: ' ', quest: 'clinic-desk' })).status).toBe(400)
+    expect((await ask(env, session, { text: 'x'.repeat(8001), quest: 'clinic-desk' })).status).toBe(400)
+    expect(env.AI.run).not.toHaveBeenCalled()
+    expect((await ask({ ...env, AI_MODELS: '' }, session)).status).toBe(503)
+  })
+
+  it('sends the one fixed message prompt for that quest, then settles the allowance and the pool', async () => {
+    const { db, env } = setup()
+    env.AI.run = vi.fn(async () => written())
+    github()
+    const { session } = await signIn(env)
+    const res = await ask(env, session)
+    expect(res.status).toBe(200)
+    expect(await res.json()).toEqual({ model: 'model-a', result: { message: 'Doctor, I run a clinic front desk every day. Can I answer your patients on WhatsApp?' }, tokensLeft: 12000 - 600 })
+    const [, input] = vi.mocked(env.AI.run).mock.calls[0] as unknown as [string, { messages: { content: string }[]; max_tokens: number; response_format: { json_schema: unknown } }]
+    expect(input.messages).toEqual(messagePrompt(PROFILE, MESSAGES[1]))
+    expect(input.messages[1].content).not.toContain('GST')
+    expect(input.max_tokens).toBe(MESSAGE_OUT)
+    expect(input.response_format.json_schema).toEqual(MESSAGE_SCHEMA)
+    expect(db.prepare('SELECT tokens FROM usage').get()).toEqual({ tokens: 600 })
+    expect(db.prepare('SELECT neurons FROM pool').get()).toEqual({ neurons: 12 })
+  })
+
+  it('charges nothing for an answer with no message in it', async () => {
+    const { db, env } = setup({ AI_MODELS: 'model-a' })
+    env.AI.run = vi.fn(async () => written(''))
+    github()
+    const { session } = await signIn(env)
+    expect((await ask(env, session)).status).toBe(502)
+    expect(db.prepare('SELECT tokens FROM usage').get()).toEqual({ tokens: 0 })
+  })
+
+  it('describes the quest from its slim file exactly as from the full quest, small and fast at 500 quests (E30)', () => {
+    const full = parseQuestFile(readFileSync(join(import.meta.dirname, '..', 'quests', '_template.md'), 'utf8')).data as Quest
+    expect(messagePrompt(PROFILE, messageBrief(full))).toEqual(messagePrompt(PROFILE, full))
+    const slim = JSON.stringify(Array.from({ length: 500 }, (_, i) => ({ ...messageBrief(full), id: `quest-${i}` })))
+    const start = performance.now()
+    messagePrompt('x'.repeat(8000), new Map((JSON.parse(slim) as Quest[]).map(q => [q.id, q])).get('quest-250')!)
+    expect(performance.now() - start).toBeLessThan(5)
+    expect(slim.length).toBeLessThan(400_000)
   })
 })
