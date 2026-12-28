@@ -61,7 +61,7 @@
 
 - id: real-estate-broker
   good: [listing-reels-studio-for-property-brokers, lead-callback-voice-agent-for-developers]
-  ok: [google-profile-care-for-local-shops]
+  ok: [google-profile-care-for-local-shops, rental-management-for-nri-landlords]
   text: |
     Real Estate Consultant | RERA registered agent | Residential sales
     Hyderabad, Telangana, India
@@ -98,7 +98,7 @@
     Skills: sourcing, resume screening, boolean search, Dice, Monster, interview scheduling
 
 - id: hr-generalist
-  good: [screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers]
+  good: [screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers, hr-policies-and-onboarding-kit-for-startups]
   ok: [ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     HR Executive | Talent acquisition and onboarding | IT services
