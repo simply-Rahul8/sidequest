@@ -4,7 +4,7 @@
 
 - id: ca-article-pune
   good: [gst-reconciliation-autopilot-for-ca-firms, bank-statement-to-tally-for-ca-firms]
-  ok: [payroll-compliance-desk-for-small-employers, compliance-calendar-desk-for-startups]
+  ok: [payroll-compliance-desk-for-small-employers, compliance-calendar-desk-for-startups, itr-filing-help-for-salaried-people, payment-follow-up-desk-for-small-businesses]
   text: |
     CA Inter qualified | Articled assistant | GST, audit and Tally
     Pune, Maharashtra, India
@@ -14,7 +14,7 @@
 
 - id: accounts-exec-msme
   good: [bank-statement-to-tally-for-ca-firms, gst-reconciliation-autopilot-for-ca-firms]
-  ok: [rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups]
+  ok: [rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups, payment-follow-up-desk-for-small-businesses, itr-filing-help-for-salaried-people]
   text: |
     Accounts Executive at a steel fabrication company | Tally | Bank reconciliation
     Hyderabad, Telangana, India
@@ -33,7 +33,7 @@
     Skills: dermatology, patient care, clinical research
 
 - id: hospital-front-office
-  good: [whatsapp-front-desk-for-small-clinics]
+  good: [whatsapp-front-desk-for-small-clinics, cashless-claims-desk-for-small-hospitals]
   ok: [review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
   text: |
     Front Office Executive | Patient coordination | Hospital administration
@@ -43,7 +43,7 @@
 
 - id: medical-coder
   good: [ai-scribe-for-clinic-doctors]
-  ok: [whatsapp-front-desk-for-small-clinics]
+  ok: [whatsapp-front-desk-for-small-clinics, cashless-claims-desk-for-small-hospitals]
   text: |
     Medical Coder and Scribe | CPC certified | ICD-10, CPT, EMR
     Chennai, Tamil Nadu, India
@@ -108,7 +108,7 @@
 
 - id: video-editor
   good: [podcast-clip-studio, listing-reels-studio-for-property-brokers]
-  ok: [ad-creative-testing-studio-for-d2c-brands]
+  ok: [ad-creative-testing-studio-for-d2c-brands, patient-education-videos-for-clinics]
   text: |
     Video Editor | YouTube, Shorts and Reels | Premiere Pro, After Effects
     Kochi, Kerala, India
@@ -152,7 +152,7 @@
     Skills: estimation, costing, AutoCAD, BOM, quotations, Excel, SolidWorks
 
 - id: restaurant-manager
-  good: [review-reply-desk-for-restaurants]
+  good: [review-reply-desk-for-restaurants, swiggy-and-zomato-listing-care-for-restaurants]
   ok: [google-profile-care-for-local-shops, homestay-cohosting-desk]
   text: |
     Restaurant Manager | Cafe chain | Guest experience
@@ -163,7 +163,7 @@
 
 - id: hotel-front-office-grad
   good: [review-reply-desk-for-restaurants, homestay-cohosting-desk]
-  ok: [google-profile-care-for-local-shops]
+  ok: [google-profile-care-for-local-shops, swiggy-and-zomato-listing-care-for-restaurants]
   text: |
     Hotel Management Graduate | Front Office | Guest relations
     Goa, India
@@ -209,7 +209,7 @@
 
 - id: telugu-tech-youtuber
   good: [ai-skills-cohort-in-your-language]
-  ok: [podcast-clip-studio]
+  ok: [podcast-clip-studio, patient-education-videos-for-clinics]
   text: |
     Telugu YouTuber | Tech explainers | 80K subscribers
     Warangal, Telangana, India
