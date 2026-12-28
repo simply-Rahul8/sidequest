@@ -6,7 +6,7 @@ import type { Quest } from './quest.ts'
 import { IST, nonLatinShare } from './format.ts'
 import { personalize, type AiError } from './ai.ts'
 import { check, type AiPick, type Checked } from './check.ts'
-import { OwnAi, type OwnMode, type Via } from './OwnAi.tsx'
+import { OwnAi, personalizeTask, type OwnMode, type Via } from './OwnAi.tsx'
 import { ShareTen } from './ShareTen.tsx'
 import type { Me } from './account.tsx'
 import { Excerpt, QuestCard } from './QuestCard.tsx'
@@ -78,6 +78,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
 
   // Every AI path re-ranks the same shortlist: the ten shown, then the next best, 20 at most.
   const shortlist = [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()].slice(0, 20)
+  const ownTask = ownAi ? personalizeTask(text, shortlist) : null
   function finish(c: Checked, model: string, via: Via, removed: number) {
     const result = { key, who: c.who, picks: c.picks, model, removed, via }
     setPersonal(result)
@@ -235,7 +236,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
             {anyChatbot}.
           </p>
         )}
-        {ownAi && <OwnAi mode={ownAi} onMode={setOwnAi} text={text} quests={shortlist} onDone={finish} />}
+        {ownTask && ownAi && <OwnAi mode={ownAi} onMode={setOwnAi} task={ownTask} onDone={(c, model, via) => finish(c, model, via, ownTask.removed)} />}
 
         {ai ? (
           <>

@@ -5,7 +5,7 @@ SideQuest is built to need as little of your data as possible. This page lists a
 ## Your profile
 
 - Your LinkedIn PDF, data export or pasted text is read **in your browser**. Matching runs there too.
-- The text is kept in this browser tab only (its `sessionStorage`), so a reload or a sign-in doesn't lose it. It's gone when you close the tab or click **Start over**. Your AI ranking is kept the same way.
+- The text is kept in this browser tab only (its `sessionStorage`), so a reload or a sign-in doesn't lose it. It's gone when you close the tab or click **Start over**. Your AI ranking and any launch kits are kept the same way.
 - Nothing about your profile leaves the page unless you choose one of the AI options below.
 
 ## When you choose an AI option
@@ -13,7 +13,7 @@ SideQuest is built to need as little of your data as possible. This page lists a
 Before any AI option, the page removes emails, phone numbers and links from your profile and tells you how many it removed.
 
 - **Free AI run** (needs GitHub sign-in). Your profile text and the ids of up to 20 quests go to SideQuest's server, which passes them to [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/platform/data-usage/) and returns the answer. The server doesn't log or store the text. Cloudflare says it "does not use Customer Content processed by Workers AI to train AI models", and it doesn't keep the text once the answer is sent.
-- **Your own key** (Claude, OpenAI or Gemini). Your browser sends the text straight to that provider. SideQuest's server never sees the key or the text. The key stays in the page's memory until you close the panel or the tab. The provider's own terms apply; on Gemini's free tier, Google may use what you send to improve its products.
+- **Your own key** (Claude, OpenAI or Gemini). Your browser sends the text straight to that provider, with the quests' details, to rank your 10 or to write a quest's launch kit. SideQuest's server never sees the key or the text. The key stays in the page's memory until you close or reload the tab. The provider's own terms apply; on Gemini's free tier, Google may use what you send to improve its products.
 - **Any chatbot.** You copy the prompt and paste it yourself. The page sends nothing.
 
 ## What the server stores

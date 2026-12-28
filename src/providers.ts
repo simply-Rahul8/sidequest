@@ -40,10 +40,13 @@ export function detect(key: string): Provider | null {
 }
 
 // E36: the prompt at about 3 characters a token, plus the answer and the model's thinking.
-export const cost = (m: Model, promptChars: number) => (Math.ceil(promptChars / 3) * m.price[0] + 3000 * m.price[1]) / 1e6
+export const cost = (m: Model, promptChars: number, outTokens = 3000) => (Math.ceil(promptChars / 3) * m.price[0] + outTokens * m.price[1]) / 1e6
 
 export type KeyError = 'key' | 'credit' | 'rate' | 'model' | 'busy' | 'declined' | 'cut' | 'network' | 'other'
 export type KeyOutcome = { ok: true; result: string } | { ok: false; error: KeyError; detail?: string }
+// What a run asks for: the JSON shape, and for long answers a progress callback, which also switches on streaming (E37).
+export type Task = { schema: object; name: string; onProgress?: (chars: number) => void }
+const PERSONALIZE: Task = { schema: SCHEMA, name: 'side_quests' }
 
 const MAX_OUT = 16000
 // E34: one plain reason per kind of failure, whichever provider it came from.
@@ -54,28 +57,51 @@ const failure = (status: number, credit: boolean, detail?: unknown): KeyOutcome 
   detail: typeof detail === 'string' ? detail.slice(0, 200) : undefined,
 })
 
-export async function runWithKey(provider: Provider, model: string, key: string, messages: Messages): Promise<KeyOutcome> {
+export async function runWithKey(provider: Provider, model: string, key: string, messages: Messages, task = PERSONALIZE): Promise<KeyOutcome> {
   try {
-    return await (provider === 'anthropic' ? claude : provider === 'openai' ? openai : gemini)(model, key, messages)
+    return await (provider === 'anthropic' ? claude : provider === 'openai' ? openai : gemini)(model, key, messages, task)
   } catch {
     return { ok: false, error: 'network' }
   }
 }
 
-async function claude(model: string, key: string, messages: Messages, fallback = !model.includes('haiku')): Promise<KeyOutcome> {
+// Server-sent events as parsed JSON, for the providers called with fetch. A malformed event is skipped.
+async function* events(res: Response): AsyncGenerator<any> {
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader()
+  let buf = ''
+  for (;;) {
+    const { value, done } = await reader.read()
+    buf = (buf + (value ?? '')).replace(/\r\n?/g, '\n')
+    for (let i = buf.indexOf('\n\n'); i >= 0 || (done && buf.trim()); i = buf.indexOf('\n\n')) {
+      const block = i >= 0 ? buf.slice(0, i) : buf
+      buf = i >= 0 ? buf.slice(i + 2) : ''
+      const data = block.split('\n').filter(l => l.startsWith('data:')).map(l => l.slice(5).trim()).join('\n')
+      if (data && data !== '[DONE]') {
+        try { yield JSON.parse(data) } catch { /* skipped */ }
+      }
+    }
+    if (done) return
+  }
+}
+
+async function claude(model: string, key: string, messages: Messages, task: Task, fallback = !model.includes('haiku')): Promise<KeyOutcome> {
   const { default: Anthropic } = await import('@anthropic-ai/sdk')
   const client = new Anthropic({ apiKey: key, dangerouslyAllowBrowser: true })
   const [system, user] = messages
+  const params = {
+    model,
+    max_tokens: MAX_OUT,
+    system: system.content,
+    messages: [{ role: 'user' as const, content: user.content }],
+    output_config: { effort: 'medium' as const, format: { type: 'json_schema' as const, schema: task.schema as Record<string, unknown> } },
+    // A declined request re-runs on the model Anthropic picks for that kind of refusal. Haiku has no fallback.
+    ...(fallback && { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
+  }
   try {
-    const msg = await client.beta.messages.create({
-      model,
-      max_tokens: MAX_OUT,
-      system: system.content,
-      messages: [{ role: 'user', content: user.content }],
-      output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
-      // A declined request re-runs on the model Anthropic picks for that kind of refusal. Haiku has no fallback.
-      ...(fallback && { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const }),
-    })
+    let chars = 0
+    const msg = task.onProgress
+      ? await client.beta.messages.stream(params).on('text', d => task.onProgress!((chars += d.length))).finalMessage()
+      : await client.beta.messages.create(params)
     if (msg.stop_reason === 'refusal') return { ok: false, error: 'declined' }
     if (msg.stop_reason === 'max_tokens') return { ok: false, error: 'cut' }
     // After a fallback, the answer is the text that follows the last hand-over.
@@ -83,14 +109,14 @@ async function claude(model: string, key: string, messages: Messages, fallback =
     return { ok: true, result: answer.map(b => (b.type === 'text' ? b.text : '')).join('') }
   } catch (e) {
     // The fallback is a beta; if a request with it is refused as malformed, run once without it.
-    if (fallback && e instanceof Anthropic.BadRequestError) return claude(model, key, messages, false)
+    if (fallback && e instanceof Anthropic.BadRequestError) return claude(model, key, messages, task, false)
     if (e instanceof Anthropic.APIConnectionError) return { ok: false, error: 'network' }
     if (e instanceof Anthropic.APIError) return failure(e.status ?? 0, e.type === 'billing_error', e.message)
     throw e
   }
 }
 
-async function openai(model: string, key: string, messages: Messages): Promise<KeyOutcome> {
+async function openai(model: string, key: string, messages: Messages, { schema, name, onProgress }: Task): Promise<KeyOutcome> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
@@ -99,33 +125,65 @@ async function openai(model: string, key: string, messages: Messages): Promise<K
       messages,
       reasoning_effort: 'medium',
       max_completion_tokens: MAX_OUT,
-      response_format: { type: 'json_schema', json_schema: { name: 'side_quests', schema: SCHEMA, strict: true } },
+      response_format: { type: 'json_schema', json_schema: { name, schema, strict: true } },
+      ...(onProgress && { stream: true }),
     }),
   })
-  const body = await res.json().catch(() => null)
-  const err = body?.error
-  if (!res.ok) return failure(res.status, err?.code === 'credit_balance_exhausted' || err?.type === 'insufficient_quota', err?.message)
-  const c = body?.choices?.[0]
+  let c
+  if (!res.ok || !onProgress) {
+    const body = await res.json().catch(() => null)
+    const err = body?.error
+    if (!res.ok) return failure(res.status, err?.code === 'credit_balance_exhausted' || err?.type === 'insufficient_quota', err?.message)
+    c = body?.choices?.[0]
+  } else {
+    // Streamed: the same choice, assembled from its deltas.
+    c = { message: { content: '', refusal: '' }, finish_reason: '' }
+    for await (const e of events(res)) {
+      const d = e?.choices?.[0]
+      c.message.content += d?.delta?.content ?? ''
+      c.message.refusal += d?.delta?.refusal ?? ''
+      c.finish_reason = d?.finish_reason ?? c.finish_reason
+      onProgress(c.message.content.length)
+    }
+  }
   if (c?.message?.refusal || c?.finish_reason === 'content_filter') return { ok: false, error: 'declined' }
   if (c?.finish_reason === 'length') return { ok: false, error: 'cut' }
   return { ok: true, result: c?.message?.content ?? '' }
 }
 
-async function gemini(model: string, key: string, [system, user]: Messages): Promise<KeyOutcome> {
+async function gemini(model: string, key: string, [system, user]: Messages, { schema, onProgress }: Task): Promise<KeyOutcome> {
   // The key goes in a header, never in the URL (E32).
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:${onProgress ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
     method: 'POST',
     headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system.content }] },
       contents: [{ role: 'user', parts: [{ text: user.content }] }],
-      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, maxOutputTokens: MAX_OUT },
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: MAX_OUT },
     }),
   })
-  const body = await res.json().catch(() => null)
-  const err = body?.error
-  // Google answers a bad key with 400 INVALID_ARGUMENT, not 401.
-  if (!res.ok) return failure(res.status === 400 && /api key/i.test(err?.message ?? '') ? 401 : res.status, false, err?.message)
+  let body
+  if (!res.ok || !onProgress) {
+    body = await res.json().catch(() => null)
+    const err = body?.error
+    // Google answers a bad key with 400 INVALID_ARGUMENT, not 401.
+    if (!res.ok) return failure(res.status === 400 && /api key/i.test(err?.message ?? '') ? 401 : res.status, false, err?.message)
+  } else {
+    // Streamed: one candidate, assembled from the parts of each chunk.
+    const c = { content: { parts: [] as { text?: string; thought?: boolean }[] }, finishReason: undefined }
+    body = { promptFeedback: undefined, candidates: [c] }
+    let chars = 0
+    for await (const e of events(res)) {
+      if (e?.promptFeedback?.blockReason) body.promptFeedback = e.promptFeedback
+      const d = e?.candidates?.[0]
+      for (const p of d?.content?.parts ?? []) {
+        c.content.parts.push(p)
+        if (!p.thought) chars += p.text?.length ?? 0
+      }
+      c.finishReason = d?.finishReason ?? c.finishReason
+      onProgress(chars)
+    }
+  }
   const c = body?.candidates?.[0]
   if (body?.promptFeedback?.blockReason || (c?.finishReason && !['STOP', 'MAX_TOKENS'].includes(c.finishReason))) {
     return { ok: false, error: 'declined' }

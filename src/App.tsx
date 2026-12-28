@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { Quest } from './quest.ts'
 import { Intake } from './Intake.tsx'
 import { Results, SAVED_AI, type Profile } from './Results.tsx'
+import { SAVED_KIT } from './LaunchKit.tsx'
 import { REPO } from './QuestCard.tsx'
 import { Account, useMe, useSignInNotice } from './account.tsx'
 import { sharedBy, sharedIds } from './share.ts'
@@ -33,7 +34,7 @@ export default function App() {
   useEffect(() => {
     try {
       if (profile) sessionStorage.setItem(SAVED, JSON.stringify(profile))
-      else { sessionStorage.removeItem(SAVED); sessionStorage.removeItem(SAVED_AI) } // Start over forgets the AI ranking too
+      else { sessionStorage.removeItem(SAVED); sessionStorage.removeItem(SAVED_AI); sessionStorage.removeItem(SAVED_KIT) } // Start over forgets the AI answers too
     } catch { /* private mode */ }
   }, [profile])
   const [me, setMe] = useMe()

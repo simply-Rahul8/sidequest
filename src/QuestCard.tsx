@@ -5,6 +5,7 @@ import type { Evidence, Quest } from './quest.ts'
 import { amountText, dateText, host, marketFor, money, num, paragraphs, priceText, stale, type Market } from './format.ts'
 import { CopyButton, Icon } from './ui.tsx'
 import type { AiPick } from './check.ts'
+import { LaunchKit } from './LaunchKit.tsx'
 
 export const REPO = 'https://github.com/simply-Rahul8/sidequest'
 const FIELD: Record<Quest['field'], string> = {
@@ -71,13 +72,13 @@ export function QuestCard(props: Props) {
     <li>
       <details className="quest">
         <summary><Summary {...props} /><Icon name="chevron" className="chev" /></summary>
-        <Playbook q={props.m.quest} market={marketFor(props.m.quest, props.region)} />
+        <Playbook q={props.m.quest} market={marketFor(props.m.quest, props.region)} text={props.text} />
       </details>
     </li>
   )
 }
 
-function Playbook({ q, market }: { q: Quest; market: Market }) {
+function Playbook({ q, market, text }: { q: Quest; market: Market; text: string }) {
   const price = q.price[market]!
   const math = q.math?.[market]
   const sold = price.unit === 'month' || price.unit === 'year' ? 'Customers' : 'Sales a year'
@@ -185,6 +186,9 @@ function Playbook({ q, market }: { q: Quest; market: Market }) {
             <dt>At scale</dt><dd>{q.scale.at_target}</dd>
           </dl>
         </section>
+
+        {/* A shared 10 has no profile behind it, so it has no kit. */}
+        {text.trim() && <LaunchKit q={q} market={market} text={text} />}
       </div>
 
       <aside className="pb-aside">

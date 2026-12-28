@@ -61,3 +61,19 @@ Show the top picks with their reasons, the path to `my10/my-10.md`, and the link
 - the link carries quest ids only;
 - the profile stayed on this computer and in this conversation;
 - each quest's full playbook (evidence, costs, first week) is linked from the file.
+
+## 7. A launch kit for one quest (when they pick one)
+
+A 30-day plan, five first messages, landing-page words and price tiers for the quest they choose:
+
+```sh
+node scripts/my10.ts kit <quest id>
+```
+
+Answer the prompt it prints the same way: JSON only, with its tag; no clients, results, earnings, percentages or credentials the quest or profile doesn't contain; no prices, since the script adds the quest's. Write it to `my10/kit-answer.json`, then:
+
+```sh
+node scripts/my10.ts kit-finish my10/kit-answer.json
+```
+
+It writes `my10/kit-<quest id>.md`. Pass on any figures it says to check, and remind them to read each message before sending it.

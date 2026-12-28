@@ -1,14 +1,26 @@
-// Your own AI (E32-E39): a Claude, OpenAI or Gemini key used from this tab, or the prompt pasted into any chatbot.
-// Either way the answer goes through the same check as the free run.
-import { useState } from 'react'
+// Your own AI (E32-E39): a Claude, OpenAI or Gemini key used from this tab, or the prompt pasted into any chatbot. The
+// panel runs a task, either personalizing the 10 or one quest's launch kit (src/LaunchKit.tsx), and each task brings its check.
+import { useId, useState } from 'react'
 import { prepare, trim } from './ai.ts'
 import { check, readReply, type Checked } from './check.ts'
-import { pasteable, prompt, type Brief } from './prompt.ts'
+import { SCHEMA, pasteable, prompt, type Brief } from './prompt.ts'
 import { PROVIDERS, cost, detect, runWithKey, type KeyError } from './providers.ts'
 import { CopyButton, Segmented } from './ui.tsx'
 
 export type OwnMode = 'key' | 'paste'
 export type Via = 'free' | OwnMode
+export type AiTask<T> = {
+  messages: { role: string; content: string }[]
+  pasted: string
+  schema: object
+  name: string
+  out: number // answer tokens to expect, for the price (E36)
+  stream?: boolean // long answers stream and show progress (E37)
+  run: [idle: string, busy: string]
+  shape: string // a hint in the reply box
+  stale: string // said when a pasted answer belongs to another prompt
+  read: (raw: string, pasted: boolean) => T | 'stale' | null
+}
 
 const SAYS: Record<KeyError, (provider: string, model: string) => string> = {
   key: p => `${p} didn't accept that key. Check that you copied all of it.`,
@@ -22,56 +34,76 @@ const SAYS: Record<KeyError, (provider: string, model: string) => string> = {
   other: p => `${p} couldn't run this request.`,
 }
 const usd = (x: number) => (x < 0.01 ? 'under $0.01' : `about $${x.toFixed(2)}`)
-// E39: the pasted prompt stays within 15,000 characters, so a long profile gives up its middle first.
+// E32: the key lives in this tab's memory only, shared by the panels until the tab closes; never stored, never sent to SideQuest.
+let tabKey = ''
+// E39: a pasted prompt stays within 15,000 characters, so a long profile gives up its middle first.
 export const PASTE_MAX = 15000
-export const pastePrompt = (sent: string, quests: Brief[]) =>
-  pasteable(trim(sent, Math.max(4000, PASTE_MAX - pasteable('', quests).length)), quests)
+export const withinPaste = (sent: string, build: (profile: string) => string) => build(trim(sent, Math.max(4000, PASTE_MAX - build('').length)))
+export const pastePrompt = (sent: string, quests: Brief[]) => withinPaste(sent, s => pasteable(s, quests))
 
-export function OwnAi({ mode, onMode, text, quests, onDone }: {
+export function personalizeTask(text: string, quests: Brief[]): AiTask<Checked> & { removed: number } {
+  const { sent, removed } = prepare(text)
+  const ids = quests.map(q => q.id)
+  return {
+    messages: prompt(sent, quests),
+    pasted: pastePrompt(sent, quests),
+    schema: SCHEMA,
+    name: 'side_quests',
+    out: 3000,
+    run: ['Personalize with my key', 'Personalizing…'],
+    shape: '{"tag": …, "who": …, "picks": […]}',
+    stale: 'That answer is for an earlier prompt, and your profile or settings have changed since. Copy the prompt again.',
+    read: (raw, pasted) => {
+      const c = pasted ? readReply(raw, ids, sent) : check(raw, ids, sent)
+      return c === 'stale' || c?.picks.length ? c : null
+    },
+    removed,
+  }
+}
+
+export function OwnAi<T>({ mode, onMode, task, onDone }: {
   mode: OwnMode
   onMode: (m: OwnMode | null) => void
-  text: string
-  quests: Brief[]
-  onDone: (c: Checked, model: string, via: Via, removed: number) => void
+  task: AiTask<T>
+  onDone: (result: T, model: string, via: OwnMode) => void
 }) {
-  const [apiKey, setApiKey] = useState('') // E32: this tab's memory only; never stored, never sent to SideQuest
+  const [apiKey, setApiKey] = useState(tabKey)
   const [modelId, setModelId] = useState('')
   const [reply, setReply] = useState('')
   const [busy, setBusy] = useState(false)
+  const [chars, setChars] = useState(0)
   const [error, setError] = useState('')
-  const { sent, removed } = prepare(text)
-  const ids = quests.map(q => q.id)
+  const id = useId() // a personalize panel and kit panels can be open together, each with its own radio group
   const provider = detect(apiKey.trim())
   const name = provider ? PROVIDERS[provider].name : ''
   const models = provider ? PROVIDERS[provider].models : []
   const model = models.find(m => m.id === modelId) ?? models[0]
-  const messages = prompt(sent, quests)
-  const chars = messages.reduce((n, m) => n + m.content.length, 0)
-  const pasted = pastePrompt(sent, quests)
+  const size = task.messages.reduce((n, m) => n + m.content.length, 0)
 
   async function run() {
     if (!provider || !model) return
     setBusy(true)
     setError('')
-    const out = await runWithKey(provider, model.id, apiKey.trim(), messages)
+    setChars(0)
+    const out = await runWithKey(provider, model.id, apiKey.trim(), task.messages, { schema: task.schema, name: task.name, onProgress: task.stream ? setChars : undefined })
     setBusy(false)
     if (!out.ok) return setError(SAYS[out.error](name, model.label) + (out.error === 'other' && out.detail ? ` It said: ${out.detail}` : ''))
-    const c = check(out.result, ids, sent)
-    if (!c?.picks.length) return setError(`${model.label}'s answer couldn't be used. Try again, or another model.`)
-    onDone(c, model.label, 'key', removed)
+    const r = task.read(out.result, false)
+    if (!r || r === 'stale') return setError(`${model.label}'s answer couldn't be used. Try again, or another model.`)
+    onDone(r, model.label, 'key')
   }
 
   function use() {
-    const c = readReply(reply, ids, sent)
-    if (c === 'stale') return setError('That answer is for an earlier prompt, and your profile or settings have changed since. Copy the prompt again.')
-    if (!c) return setError("There's no usable answer in that. Paste the chatbot's whole reply.")
-    onDone(c, '', 'paste', removed)
+    const r = task.read(reply, true)
+    if (r === 'stale') return setError(task.stale)
+    if (!r) return setError("There's no usable answer in that. Paste the chatbot's whole reply.")
+    onDone(r, '', 'paste')
   }
 
   return (
     <section className="own-ai" aria-label="Use your own AI">
       <div className="own-head">
-        <Segmented<OwnMode> label="Use your own AI" name="own-mode" value={mode} onChange={m => { onMode(m); setError('') }}
+        <Segmented<OwnMode> label="Use your own AI" name={`own-mode-${id}`} value={mode} onChange={m => { onMode(m); setError('') }}
           options={[['key', 'Your API key'], ['paste', 'Any chatbot']]} />
         <button type="button" className="textlink quiet" onClick={() => onMode(null)}>Close</button>
       </div>
@@ -81,7 +113,7 @@ export function OwnAi({ mode, onMode, text, quests, onDone }: {
           <label className="own-field">
             <span>Claude, OpenAI or Gemini API key</span>
             <input className="field" type="password" autoComplete="off" spellCheck={false} value={apiKey} placeholder="sk-ant-…, sk-… or AIza…"
-              onChange={e => { setApiKey(e.target.value); setError('') }} />
+              onChange={e => { tabKey = e.target.value; setApiKey(e.target.value); setError('') }} />
             <small>
               {apiKey.trim() && !provider
                 ? "That doesn't look like a Claude (sk-ant-), OpenAI (sk-) or Gemini (AIza) key."
@@ -92,7 +124,7 @@ export function OwnAi({ mode, onMode, text, quests, onDone }: {
             <label className="own-field">
               <span>{name} model</span>
               <select className="field" value={model.id} onChange={e => setModelId(e.target.value)}>
-                {models.map(m => <option key={m.id} value={m.id}>{m.label}, {usd(cost(m, chars))} a run</option>)}
+                {models.map(m => <option key={m.id} value={m.id}>{m.label}, {usd(cost(m, size, task.out))} a run</option>)}
               </select>
             </label>
           )}
@@ -100,7 +132,9 @@ export function OwnAi({ mode, onMode, text, quests, onDone }: {
             <p className="small">On Gemini's free tier, Google may use what you send to improve its products, so leave out anything sensitive or use a paid key.</p>
           )}
           <div className="own-actions">
-            <button type="button" className="secondary" onClick={run} disabled={!model || busy}>{busy ? 'Personalizing…' : 'Personalize with my key'}</button>
+            <button type="button" className="secondary" onClick={run} disabled={!model || busy}>
+              {busy ? (chars ? `${task.run[1]} about ${Math.round(chars / 6).toLocaleString('en-IN')} words so far` : task.run[1]) : task.run[0]}
+            </button>
             <p className="small">Your profile goes to {name || 'the provider'} too, with contact details removed.</p>
           </div>
         </>
@@ -109,15 +143,15 @@ export function OwnAi({ mode, onMode, text, quests, onDone }: {
           <ol className="own-steps">
             <li>
               <span>Copy the prompt into ChatGPT, Claude, Gemini or any chatbot.</span>
-              <CopyButton text={pasted} label="Copy the prompt" />
+              <CopyButton text={task.pasted} label="Copy the prompt" />
               <details className="own-prompt">
                 <summary>Show the prompt</summary>
-                <textarea className="field" rows={6} readOnly value={pasted} aria-label="The prompt" onFocus={e => e.currentTarget.select()} />
+                <textarea className="field" rows={6} readOnly value={task.pasted} aria-label="The prompt" onFocus={e => e.currentTarget.select()} />
               </details>
             </li>
             <li>
               <span>Paste its whole reply here.</span>
-              <textarea className="field" rows={5} value={reply} aria-label="The chatbot's reply" placeholder='{"tag": …, "who": …, "picks": […]}'
+              <textarea className="field" rows={5} value={reply} aria-label="The chatbot's reply" placeholder={task.shape}
                 onChange={e => { setReply(e.target.value); setError('') }} />
             </li>
           </ol>

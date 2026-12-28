@@ -1,7 +1,9 @@
 // The Claude Code skill's pipeline (E43), the same as the web app's: read the profile, shortlist 20 quests, hand the
-// prompt to the member's own Claude, then check its answer like the app does and write my10/my-10.md.
+// prompt to the member's own Claude, then check its answer like the app does and write my10/my-10.md. A launch kit for
+// one quest goes the same way and lands in my10/kit-<quest id>.md.
 //   node scripts/my10.ts prompt <Profile.pdf | export.zip | profile.txt> [--level 1|2|3] [--region IN|global] [--hours N] [--budget N] [--keep-job]
 //   node scripts/my10.ts finish <answer.json>
+//   node scripts/my10.ts kit <quest id>, then node scripts/my10.ts kit-finish <kit-answer.json>
 // Everything stays in my10/ (gitignored); the link it prints carries quest ids only.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -10,6 +12,7 @@ import { prepare } from '../src/ai.ts'
 import { readReply, type AiPick } from '../src/check.ts'
 import { extractText } from '../src/extract.ts'
 import { IST, marketFor, money, priceText } from '../src/format.ts'
+import { kitMarkdown, kitPasteable, kitPrompt, kitTag, readKit, tiers } from '../src/kit.ts'
 import { exportText } from '../src/linkedin.ts'
 import { guessLevel, guessRegion, pick, rank, type Chips } from '../src/match.ts'
 import { pasteable } from '../src/prompt.ts'
@@ -34,6 +37,13 @@ const catalog = (): Quest[] => {
     return JSON.parse(readFileSync(join(root, 'public', 'catalog.json'), 'utf8'))
   } catch {
     return fail('Build the quest catalog first: node scripts/build-catalog.ts')
+  }
+}
+const savedShortlist = (): Saved => {
+  try {
+    return JSON.parse(readFileSync(join(dir, 'shortlist.json'), 'utf8'))
+  } catch {
+    return fail('Run "node scripts/my10.ts prompt <profile>" first.')
   }
 }
 
@@ -63,12 +73,7 @@ if (cmd === 'prompt' && file) {
   writeFileSync(join(dir, 'shortlist.json'), JSON.stringify(saved, null, 2))
   console.log(pasteable(sent, shortlist))
 } else if (cmd === 'finish' && file) {
-  let saved: Saved
-  try {
-    saved = JSON.parse(readFileSync(join(dir, 'shortlist.json'), 'utf8'))
-  } catch {
-    saved = fail('Run "node scripts/my10.ts prompt <profile>" first.')
-  }
+  const saved = savedShortlist()
   const checked = readReply(readFileSync(file, 'utf8'), saved.candidates, saved.sent)
   if (checked === 'stale') fail('That answer is for an earlier shortlist. Run the prompt step again and answer the new prompt.')
   if (!checked) fail('No usable answer: it needs JSON with picks numbered from the list. Answer the prompt again.')
@@ -107,6 +112,26 @@ if (cmd === 'prompt' && file) {
   ].join('\n')
   writeFileSync(join(dir, 'my-10.md'), `${md}\n`)
   console.log(`Wrote my10/my-10.md (${checked.picks.length} AI picks, ${ids.length - checked.picks.length} keyword picks).\n${link}`)
+} else if (cmd === 'kit' && file) {
+  const saved = savedShortlist()
+  const q = catalog().find(x => x.id === file) ?? fail(`There's no quest "${file}". Use an id from the playbook links in my10/my-10.md.`)
+  writeFileSync(join(dir, 'kit.json'), JSON.stringify({ id: q.id, market: marketFor(q, saved.region) }))
+  console.log(kitPasteable(saved.sent, q, marketFor(q, saved.region)))
+} else if (cmd === 'kit-finish' && file) {
+  const saved = savedShortlist()
+  let id = ''
+  try {
+    id = JSON.parse(readFileSync(join(dir, 'kit.json'), 'utf8')).id
+  } catch {
+    fail('Run "node scripts/my10.ts kit <quest id>" first.')
+  }
+  const q = catalog().find(x => x.id === id) ?? fail(`The quest "${id}" is no longer in the catalog.`)
+  const market = marketFor(q, saved.region)
+  const kit = readKit(readFileSync(file, 'utf8'), kitTag(q, market), kitPrompt(saved.sent, q, market)[1].content, tiers(q, market))
+  if (kit === 'stale') fail('That answer is for another quest. Run the kit step again and answer the new prompt.')
+  if (!kit) fail('No usable kit: it needs JSON with a plan and messages. Answer the prompt again.')
+  writeFileSync(join(dir, `kit-${q.id}.md`), `${kitMarkdown(q, market, kit)}\n`)
+  console.log(`Wrote my10/kit-${q.id}.md.${kit.unchecked.length ? ` Check these figures, which aren't in the quest or the profile: ${kit.unchecked.join(', ')}.` : ''}`)
 } else {
-  fail('Usage: node scripts/my10.ts prompt <profile file> [options], then node scripts/my10.ts finish <answer.json>')
+  fail('Usage: node scripts/my10.ts prompt <profile file> [options], then node scripts/my10.ts finish <answer.json>; for a launch kit, kit <quest id>, then kit-finish <kit-answer.json>')
 }

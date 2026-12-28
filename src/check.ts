@@ -9,7 +9,7 @@ export type Checked = { who: string; picks: AiPick[]; dropped: number }
 const FITS = ['strong', 'good', 'stretch']
 // Lowercased with whitespace and quote marks removed, so a quote survives line breaks the PDF glued or split (E60).
 const squash = (s: string) => s.toLowerCase().replace(/[\s"“”'‘’]/g, '')
-const LINKS = /\bhttps?:\/\/\S+|\bwww\.\S+/gi
+export const LINKS = /\bhttps?:\/\/\S+|\bwww\.\S+/gi
 
 export const parse = (raw: unknown) => (typeof raw === 'string' ? outer(raw) : raw) as { tag?: unknown; who?: unknown; picks?: unknown } | null
 
@@ -51,14 +51,15 @@ export function check(raw: unknown, candidates: string[], profile: string): Chec
 
 // A pasted reply can wrap the JSON in prose or code fences, use typographic quotes or trailing commas, or stop
 // mid-answer: take the outermost braces, tidy them only if they don't parse, and keep the picks that are complete (E39).
-function outer(s: string): unknown {
+// `ok` says what a usable answer looks like (the launch kit has its own shape).
+export function outer(s: string, ok: (j: any) => boolean = j => Array.isArray(j?.picks)): unknown {
   const a = s.indexOf('{')
   if (a < 0) return null
   const tidy = s.slice(a).replace(/[“”]/g, '"').replace(/,(\s*[}\]])/g, '$1')
   const read = (text: string) => {
     try {
       const j = JSON.parse(text)
-      return Array.isArray(j?.picks) ? j : null
+      return ok(j) ? j : null
     } catch {
       return null
     }
