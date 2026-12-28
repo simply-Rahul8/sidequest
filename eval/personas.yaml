@@ -4,7 +4,7 @@
 
 - id: ca-article-pune
   good: [gst-reconciliation-autopilot-for-ca-firms, bank-statement-to-tally-for-ca-firms]
-  ok: [payroll-compliance-desk-for-small-employers]
+  ok: [payroll-compliance-desk-for-small-employers, compliance-calendar-desk-for-startups]
   text: |
     CA Inter qualified | Articled assistant | GST, audit and Tally
     Pune, Maharashtra, India
@@ -14,7 +14,7 @@
 
 - id: accounts-exec-msme
   good: [bank-statement-to-tally-for-ca-firms, gst-reconciliation-autopilot-for-ca-firms]
-  ok: [rfq-to-quote-desk-for-job-shops]
+  ok: [rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups]
   text: |
     Accounts Executive at a steel fabrication company | Tally | Bank reconciliation
     Hyderabad, Telangana, India
@@ -51,8 +51,8 @@
     Skills: medical coding, ICD-10, CPT, EMR, medical terminology, HIPAA
 
 - id: ip-advocate
-  good: [trademark-watch-for-d2c-brands]
-  ok: []
+  good: [trademark-watch-for-d2c-brands, contract-review-desk-for-startups]
+  ok: [compliance-calendar-desk-for-startups]
   text: |
     Advocate | Trademarks and IP | LLB
     New Delhi, India
@@ -79,7 +79,7 @@
     Skills: telecalling, lead qualification, CRM, Hindi, Marathi, English
 
 - id: maths-teacher
-  good: [weekly-practice-tests-for-private-schools]
+  good: [weekly-practice-tests-for-private-schools, whatsapp-doubt-desk-for-coaching-centres]
   ok: [ai-skills-cohort-in-your-language]
   text: |
     TGT Mathematics | CBSE | 9 years of teaching
@@ -108,7 +108,7 @@
 
 - id: video-editor
   good: [podcast-clip-studio, listing-reels-studio-for-property-brokers]
-  ok: []
+  ok: [ad-creative-testing-studio-for-d2c-brands]
   text: |
     Video Editor | YouTube, Shorts and Reels | Premiere Pro, After Effects
     Kochi, Kerala, India
@@ -117,7 +117,7 @@
 
 - id: local-digital-marketer
   good: [google-profile-care-for-local-shops, review-reply-desk-for-restaurants]
-  ok: [listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers]
+  ok: [listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, ad-creative-testing-studio-for-d2c-brands]
   text: |
     Digital Marketing Executive | SEO, Google My Business, Instagram
     Coimbatore, Tamil Nadu, India
@@ -198,8 +198,8 @@
     Skills: Zapier, Make.com, Airtable, Google Sheets, process improvement, project coordination
 
 - id: bcom-fresher
-  good: [catalog-desk-for-marketplace-sellers, google-profile-care-for-local-shops]
-  ok: [gst-reconciliation-autopilot-for-ca-firms, ai-skills-cohort-in-your-language]
+  good: [catalog-desk-for-marketplace-sellers, google-profile-care-for-local-shops, exam-notes-and-flashcard-packs]
+  ok: [gst-reconciliation-autopilot-for-ca-firms, ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     B.Com final year student | Tally and GST course | Looking for my first job
     Guntur, Andhra Pradesh, India
