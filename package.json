@@ -12,6 +12,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "eval": "node scripts/build-catalog.ts && node scripts/eval.ts",
+    "eval:worker": "wrangler dev -c eval/wrangler.toml --ip 127.0.0.1 --port 8788",
     "dev:worker": "npm run build && wrangler d1 migrations apply sidequest --local && wrangler dev --ip 127.0.0.1 --port 8787"
   },
   "dependencies": {

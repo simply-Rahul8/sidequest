@@ -14,6 +14,20 @@ Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outsk
 
 What we store is listed in [PRIVACY.md](PRIVACY.md); how to add a quest is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
+## How well it matches
+
+Scored with `npm run eval` on synthetic profiles in `eval/` (none of them real people): 25 that the matcher is tuned on, and 8 held out that nothing is tuned on. A liked quest is one a careful reviewer would call a good or reasonable pick. A round with real testers comes before launch and will replace these numbers.
+
+| Ranking | Good quest in the top 3 | Liked quests in the top 10 | Seconds a run (median, p95) | Cost a run |
+|---|---|---|---|---|
+| Keyword matching, tuned set | 24 of 25 | 0.93 | instant | free, in your browser |
+| Keyword matching, held-out set | 7 of 8 | 0.57 | instant | free, in your browser |
+| Free AI (gpt-oss-20b), tuned set | 25 of 25 | 0.88 | 5.6, 8.6 | about 65 of Cloudflare's free 10,000 Neurons a day |
+| Free AI (gpt-oss-20b), held-out set | 7 of 8 | 0.58 | 5.5, 12.0 | about 65 Neurons |
+| Your own key | not scored yet | | | |
+
+On new profiles the keyword stage puts only 75% of the good quests into the 20 the AI ranks, which caps what any AI ranking can do.
+
 ## Develop
 
 ```sh
@@ -22,6 +36,9 @@ npm test             # schema and lint rules
 npm run lint:quests  # check every quest
 npm run dev          # the app with hot reload (matching only)
 npm run dev:worker   # the full stack on http://127.0.0.1:8787, with GitHub sign-in
+npm run eval         # score keyword matching; add -- --holdout for the held-out profiles
+npm run eval:worker  # then, in a second terminal, npm run eval -- --free scores the free AI too
+npm run eval -- --key-file <file>   # scores your own Claude, OpenAI or Gemini key (costs money; never printed)
 ```
 
 For sign-in locally, register a GitHub OAuth app with the callback URL `http://127.0.0.1:8787/auth/github/callback`, then copy `.dev.vars.example` to `.dev.vars` and fill in its client ID and secret.

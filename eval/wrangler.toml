@@ -1,0 +1,9 @@
+# Local only, for `npm run eval -- --free` (eval/worker.ts): the Workers AI binding and nothing else. Never deploy it;
+# with workers_dev off, even an accidental deploy would get no public address.
+name = "sidequest-eval"
+main = "worker.ts"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+[ai]
+binding = "AI"

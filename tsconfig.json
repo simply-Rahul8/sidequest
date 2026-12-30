@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "types": ["node", "vite/client"]
   },
-  "include": ["src", "scripts", "test", "worker"]
+  "include": ["src", "scripts", "test", "worker", "eval"]
 }

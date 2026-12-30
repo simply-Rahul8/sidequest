@@ -1,0 +1,77 @@
+# Held-out profiles for the matching eval (plan: "Measuring quality"). None of these are real people.
+# Written and labelled on 2026-12-30 before any matcher saw them. Score them with `npm run eval -- --holdout` to check a
+# change, but never tune quests, synonyms or the matcher against them: that's what eval/personas.yaml is for.
+# good: quests a careful reviewer would put in this person's top 3. ok: reasonable picks for their 10.
+
+- id: pharmacist-retail-chennai
+  good: [patient-education-videos-for-clinics, billing-app-setup-for-kirana-shops]
+  ok: [whatsapp-front-desk-for-small-clinics, google-profile-care-for-local-shops]
+  text: |
+    Registered Pharmacist | B.Pharm | Retail pharmacy
+    Chennai, Tamil Nadu, India
+    Experience: Pharmacist at a neighbourhood pharmacy (2020 - present): dispense prescriptions, manage stock and expiry dates in Marg ERP, GST billing, take repeat orders on WhatsApp, and explain dosage to elderly patients and their families.
+    Skills: pharmacy, inventory management, billing, patient counselling, WhatsApp
+
+- id: realty-sales-manager-hyderabad
+  good: [lead-callback-voice-agent-for-developers, listing-reels-studio-for-property-brokers]
+  ok: [crm-setup-for-small-b2b-teams, rental-management-for-nri-landlords]
+  text: |
+    Sales Manager | Residential real estate | Site visits and channel partners
+    Hyderabad, Telangana, India
+    Experience: Sales Manager at a residential real estate developer (2019 - present): follow up portal leads from 99acres and MagicBricks, run site visits, keep the sales CRM up to date, and coordinate with 25 channel partners and property brokers.
+    Skills: real estate sales, lead management, CRM, negotiation, WhatsApp marketing
+
+- id: hotel-front-office-kochi
+  good: [homestay-cohosting-desk, review-reply-desk-for-restaurants]
+  ok: [itinerary-desk-for-travel-agencies, swiggy-and-zomato-listing-care-for-restaurants, google-profile-care-for-local-shops]
+  text: |
+    Front Office Manager | Hotel operations | Reservations and revenue
+    Kochi, Kerala, India
+    Experience: Front Office Manager at a 60-room business hotel (2018 - present): reservations through the channel manager for Booking.com, Agoda and MakeMyTrip, guest reviews and replies, daily revenue reports in Excel, and training the front desk team.
+    Skills: hospitality, front office, OTA management, guest relations, Excel
+
+- id: btech-cse-final-year-vizag
+  good: [one-day-websites-for-local-businesses, automation-builds-for-small-businesses]
+  ok: [support-answer-agent-for-saas-teams, accessibility-audits-for-online-stores, test-automation-for-small-product-teams, resume-and-linkedin-makeovers-for-students, ai-skills-cohort-in-your-language]
+  text: |
+    B.Tech Computer Science, final year | Web development | Python
+    Visakhapatnam, Andhra Pradesh, India
+    Projects: an attendance app in React and Firebase for my department; a Python scraper that tracks prices; a support chatbot built on an LLM API.
+    Internship: Web Development Intern at a local software company (2 months, 2025).
+    Skills: JavaScript, React, Python, Git, HTML, CSS, prompt engineering
+
+- id: performance-marketer-mumbai
+  good: [ad-creative-testing-studio-for-d2c-brands, podcast-clip-studio]
+  ok: [product-photo-studio-for-online-sellers, linkedin-ghostwriting-for-founders, listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, trademark-watch-for-d2c-brands]
+  text: |
+    Digital Marketing Executive | Meta and Google Ads | D2C brands
+    Mumbai, Maharashtra, India
+    Experience: Digital Marketing Executive at a performance marketing agency (2022 - present): run Meta and Google Ads for skincare and apparel D2C brands, write ad copy, cut Reels in CapCut, and report ROAS every week in Google Sheets.
+    Skills: performance marketing, Meta Ads, Google Ads, copywriting, video editing
+
+- id: school-office-admin-nagpur
+  good: [weekly-practice-tests-for-private-schools, payment-follow-up-desk-for-small-businesses]
+  ok: [whatsapp-doubt-desk-for-coaching-centres, exam-notes-and-flashcard-packs, whatsapp-front-desk-for-small-clinics]
+  text: |
+    Office Administrator | CBSE school | Admissions and fees
+    Nagpur, Maharashtra, India
+    Experience: Office Administrator at a CBSE school (2017 - present): fee collection and receipts in the school ERP, follow-ups on pending fees, admission enquiries on phone and WhatsApp, and timetables, exam schedules and notices sent to parents.
+    Skills: school administration, fee management, MS Office, parent communication
+
+- id: ecommerce-ops-jaipur
+  good: [catalog-desk-for-marketplace-sellers, cod-order-confirmation-desk]
+  ok: [product-photo-studio-for-online-sellers, bookkeeping-for-us-online-sellers, ad-creative-testing-studio-for-d2c-brands, overseas-buyer-lists-for-small-exporters]
+  text: |
+    E-commerce Operations Executive | Amazon and Flipkart | Home decor brand
+    Jaipur, Rajasthan, India
+    Experience: E-commerce Operations Executive at a home decor brand (2021 - present): manage Amazon and Flipkart listings, process orders and returns, cut COD return-to-origin, keep inventory in sync in Unicommerce, and coordinate product photo shoots.
+    Skills: marketplace operations, catalog management, Excel, order management
+
+- id: dairy-coop-supervisor-anand
+  good: [mandi-price-alerts-for-fpos]
+  ok: [ai-skills-cohort-in-your-language, payment-follow-up-desk-for-small-businesses, billing-app-setup-for-kirana-shops]
+  text: |
+    Supervisor | Milk producers' cooperative | Farmer payments
+    Anand, Gujarat, India
+    Experience: Supervisor at a village milk producers' cooperative society (2016 - present): milk collection from 30 village centres, fat and SNF test records, farmer payments every ten days, WhatsApp updates to farmers in Gujarati, and Excel reports to the district union.
+    Skills: dairy operations, cooperative management, Excel, farmer relations

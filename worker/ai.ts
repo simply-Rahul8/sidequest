@@ -42,7 +42,22 @@ function quests<T>(env: Env, req: Request, file: string): Promise<Map<string, T>
 
 // Tried in order on every run (E21); an empty AI_MODELS switches the free AI off (E22).
 // shortcut: no daily health check of the models; add a cron if the first model starts failing often
-export const models = (env: Env) => (env.AI_MODELS ?? '').split(',').map(m => m.trim()).filter(Boolean).slice(0, MODELS_TRIED)
+export const models = (env: Pick<Env, 'AI_MODELS'>) => (env.AI_MODELS ?? '').split(',').map(m => m.trim()).filter(Boolean).slice(0, MODELS_TRIED)
+
+// One call to one model, made the same way by every free run and by the eval's free tier (eval/worker.ts).
+export async function callModel(env: Pick<Env, 'AI'>, model: string, messages: { role: string; content: string }[], schema: object, valid: (j: any) => boolean, outMax: number, input: number) {
+  const out = (await env.AI.run(model, {
+    messages, response_format: { type: 'json_schema', json_schema: schema }, max_tokens: outMax,
+    // gpt-oss reasons before answering; at its default effort it spent all 1,200 output tokens thinking (E58).
+    ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }),
+  })) as any
+  const u = out?.usage ?? {}
+  return {
+    neurons: Math.ceil(u.neurons ?? neuronsFor(model, u.prompt_tokens ?? input, u.completion_tokens ?? outMax)),
+    tokens: (u.prompt_tokens ?? input) + (u.completion_tokens ?? 0),
+    result: parse(out, valid),
+  }
+}
 
 // Models put their JSON in different fields; an answer that isn't the task's shape is a failure (E20, E58).
 function parse(out: any, valid: (j: any) => boolean): unknown {
@@ -114,15 +129,9 @@ async function freeRun(env: Env, member: string, messages: { role: string; conte
   let poolGone = false
   for (const model of tried) {
     try {
-      const out = (await env.AI.run(model, {
-        messages, response_format: { type: 'json_schema', json_schema: schema }, max_tokens: outMax,
-        // gpt-oss reasons before answering; at its default effort it spent all 1,200 output tokens thinking (E58).
-        ...(model.includes('gpt-oss') && { reasoning_effort: 'low' }),
-      })) as any
-      const u = out?.usage ?? {}
-      neurons += Math.ceil(u.neurons ?? neuronsFor(model, u.prompt_tokens ?? input, u.completion_tokens ?? outMax))
-      const result = parse(out, valid)
-      if (result) { answer = { model, result, tokens: (u.prompt_tokens ?? input) + (u.completion_tokens ?? 0) }; break }
+      const r = await callModel(env, model, messages, schema, valid, outMax, input)
+      neurons += r.neurons
+      if (r.result) { answer = { model, result: r.result, tokens: r.tokens }; break }
     } catch (e) {
       // Cloudflare refuses once the account's free daily Neurons are used up (E18); other errors move to the next model (E21).
       if (/neurons|allocation/i.test(String(e))) { poolGone = true; break }
