@@ -81,4 +81,13 @@ describe('check (E20, E38, E39)', () => {
     expect(pick('You already file for 40 clients, so time is tight.').tradeoff).toBe('You already file for 40 clients, so time is tight.')
     expect(pick(undefined)).toEqual({ id: 'a', fit: 'good', why: [] })
   })
+
+  it('treats number words as numbers: "a decade" needs a decade, or 10, in the profile', () => {
+    const who = (w: string, p = profile) => check({ who: w, picks: [{ n: 1, fit: 'good', why: [] }] }, ['a'], p)!.who
+    expect(who('You bring a decade of GST work.')).toBe('')
+    expect(who('Dozens of clients rely on you.')).toBe('')
+    expect(who('Five years of filing.', 'Accountant for 5 years.')).toBe('Five years of filing.')
+    expect(who('Over a decade in tax.', 'Over a decade in tax practice.')).toBe('Over a decade in tax.')
+    expect(who('You often handle GST.')).toBe('You often handle GST.')
+  })
 })

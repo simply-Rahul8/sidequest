@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { Quest } from './quest.ts'
 import { Intake } from './Intake.tsx'
 import { Results, SAVED_AI, type Profile } from './Results.tsx'
-import { SAVED_KIT, SAVED_MESSAGE } from './saved.ts'
+import { SAVED_KIT, SAVED_MESSAGE, SAVED_VIEW } from './saved.ts'
 import { REPO } from './QuestCard.tsx'
 import { Account, useMe, useSignInNotice } from './account.tsx'
 import { sharedBy, sharedIds } from './share.ts'
@@ -55,7 +55,7 @@ export default function App() {
   useEffect(() => {
     try {
       if (profile) sessionStorage.setItem(SAVED, JSON.stringify(profile))
-      else for (const k of [SAVED, SAVED_AI, SAVED_KIT, SAVED_MESSAGE]) sessionStorage.removeItem(k) // Start over forgets the AI answers too
+      else for (const k of [SAVED, SAVED_AI, SAVED_KIT, SAVED_MESSAGE, SAVED_VIEW]) sessionStorage.removeItem(k) // Start over forgets the AI answers too
     } catch { /* private mode */ }
   }, [profile])
   const [me, setMe] = useMe()

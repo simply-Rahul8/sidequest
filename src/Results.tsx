@@ -1,6 +1,6 @@
 // Your 10: settings and the text we read on one side, the quests on the other, re-ranked as either changes (U9, E13-E15, E71).
 // "Personalize with AI" re-ranks the shortlist on the free pool and adds reasons quoted from the profile.
-import { useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { guessLevel, guessRegion, kinds, marks, pick, rank, reach, variants, type Buyer, type Chips, type Kind, type Match } from './match.ts'
 import { BUYER_TAGS, type Quest } from './quest.ts'
 import { BUYER_WORDS } from './synonyms.ts'
@@ -11,6 +11,7 @@ import { OwnAi, personalizeTask, type OwnMode, type Via } from './OwnAi.tsx'
 import { ShareTen } from './ShareTen.tsx'
 import type { Me } from './account.tsx'
 import { Excerpt, QuestCard } from './QuestCard.tsx'
+import { readView, saveView } from './saved.ts'
 import { Icon, Questions, Segmented, narrow } from './ui.tsx'
 
 // `reach` is the answer to "Which kinds of businesses do you know people in?", kept apart for buyer matching (U8).
@@ -42,15 +43,18 @@ const savedAi = (): Personal | null => {
 export function Results({ quests, profile, onReset, me, onMe }: {
   quests: Quest[]; profile: Profile; onReset: () => void; me: Me | null; onMe: (me: Me) => void
 }) {
-  const [own, setOwn] = useState(profile.text)
+  // The view comes back after a reload in this tab (E80), so an AI ranking made for it still matches.
+  const [view] = useState(() => readView(profile.text))
+  const [own, setOwn] = useState(view.own ?? profile.text)
   const [editing, setEditing] = useState(false)
-  const [extra, setExtra] = useState(['', '', ''])
-  const [chosen, setChosen] = useState<Chips>({})
+  const [extra, setExtra] = useState(view.extra ?? ['', '', ''])
+  const [chosen, setChosen] = useState<Chips>(view.chosen ?? {})
   // Review edits (U9): terms turned off or added, and buyers added or turned off.
-  const [off, setOff] = useState<string[]>([])
-  const [added, setAdded] = useState<string[]>([])
-  const [buyerAdd, setBuyerAdd] = useState<Buyer[]>([])
-  const [buyerOff, setBuyerOff] = useState<Buyer[]>([])
+  const [off, setOff] = useState<string[]>(view.off ?? [])
+  const [added, setAdded] = useState<string[]>(view.added ?? [])
+  const [buyerAdd, setBuyerAdd] = useState<Buyer[]>(view.buyerAdd ?? [])
+  const [buyerOff, setBuyerOff] = useState<Buyer[]>(view.buyerOff ?? [])
+  useEffect(() => saveView(profile.text, { own, extra, chosen, off, added, buyerAdd, buyerOff }), [profile.text, own, extra, chosen, off, added, buyerAdd, buyerOff])
   const [draft, setDraft] = useState('')
   const [miss, setMiss] = useState('')
   // The third answer names buyers, not the member's background, so it feeds `buyers` below instead of the text.
@@ -76,11 +80,16 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   function addTerm() {
     const t = vocab.get(draft.trim().toLowerCase())
     if (!t) return setMiss(draft.trim())
+    take(t)
+  }
+  function take(t: string) {
     setOff(o => o.filter(x => x !== t))
     if (!seen.includes(t)) setAdded(a => [...a, t])
     setDraft('')
     setMiss('')
   }
+  // A word that's only part of some terms ("payroll") offers those terms, instead of saying no quest uses it.
+  const near = miss.length >= 3 ? [...new Set([...vocab].filter(([v]) => v.includes(miss.toLowerCase())).map(([, t]) => t))].sort().slice(0, 4) : []
   const thin = matched.length < 3
   // On phones the panel folds to one line so the quests come first; on wider screens it stays open.
   const [sideOpen, setSideOpen] = useState(() => !narrow())
@@ -101,7 +110,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const [ownAi, setOwnAi] = useState<OwnMode | null>(null)
   const [sharing, setSharing] = useState(false)
   const [aiState, setAiState] = useState<'' | 'running' | AiError>('')
-  const key = JSON.stringify([text, chips, off, buyers])
+  const key = JSON.stringify([text, chips, [...off].sort(), [...buyers].sort()]) // sorted: the same edits in another order match
   const made = personal?.key === key ? personal : null
   const ai = keywordView ? null : made
   const canAi = !!me?.ai && (me.signedIn || me.signInEnabled)
@@ -169,7 +178,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
               <Segmented label="Budget to start" name="budget" value={chips.budget_usd} onChange={b => set({ budget_usd: b })}
                 options={[[undefined, 'Any'], [100, '$100'], [300, '$300'], [500, '$500']]} />
               <label className="check">
-                <input type="checkbox" checked={!!chips.keep_job} onChange={e => set({ keep_job: e.target.checked })} />
+                <input type="checkbox" checked={!!chips.keep_job} onChange={e => set({ keep_job: e.target.checked || undefined })} />
                 <span>Keep my job<small>Only quests you can start alongside it</small></span>
               </label>
             </div>
@@ -217,7 +226,24 @@ export function Results({ quests, profile, onReset, me, onMe }: {
                     <button className="secondary" disabled={!draft.trim()}>Add</button>
                   </form>
                   <datalist id="sq-terms">{[...kind.keys()].sort().map(t => <option key={t} value={t} />)}</datalist>
-                  {miss && <p className="small" role="status">No quest uses “{miss}” yet. Try a nearby word, or edit the text below.</p>}
+                  {miss && (
+                    <p className="small" role="status">
+                      {near.length ? (
+                        <>
+                          No quest lists “{miss}” on its own. Try{' '}
+                          {near.map((t, i) => (
+                            <Fragment key={t}>
+                              {i > 0 && (i === near.length - 1 ? ' or ' : ', ')}
+                              <button type="button" className="textlink" onClick={() => take(t)}>{t}</button>
+                            </Fragment>
+                          ))}
+                          .
+                        </>
+                      ) : (
+                        <>No quest uses “{miss}” yet. Try a nearby word, or edit the text below.</>
+                      )}
+                    </p>
+                  )}
                 </div>
                 <button type="button" className="textlink" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit the text'}</button>
                 {editing

@@ -5,7 +5,7 @@ SideQuest is built to need as little of your data as possible. This page lists a
 ## Your profile
 
 - Your LinkedIn PDF, data export or pasted text is read **in your browser**. Matching runs there too.
-- The text is kept in this browser tab only (its `sessionStorage`), so a reload or a sign-in doesn't lose it. It's gone when you close the tab or click **Start over**. Your AI ranking, rewritten first messages and launch kits are kept the same way.
+- The text is kept in this browser tab only (its `sessionStorage`), so a reload or a sign-in doesn't lose it. It's gone when you close the tab or click **Start over**. Your settings and edits to it, your AI ranking, rewritten first messages and launch kits are kept the same way.
 - Nothing about your profile leaves the page unless you choose one of the AI options below.
 - Your ticks on a quest's checklists, and the start date of its 30-day sprint, are kept in this browser's `localStorage` so they're still there next time. They hold quest ids and dates, never your profile, and never leave the browser. Clearing this site's data in your browser removes them.
 

@@ -29,6 +29,12 @@ export function unknownFigures(inputs: string): (text: string) => string[] {
   return text => (text.match(FIGURES) ?? []).filter(f => !known.has(figureKey(f))).map(f => f.trim())
 }
 
+// Number words are numbers too ("a decade of HR work" on a five-year career). "One" is left out: it's rarely a count.
+const NUMBER_WORDS = new Map(Object.entries({
+  two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15,
+  twenty: 20, dozen: 12, dozens: 12, decade: 10, decades: 10, hundred: 100, hundreds: 100, thousand: 1000, thousands: 1000,
+}))
+
 export const parse = (raw: unknown) => (typeof raw === 'string' ? outer(raw) : raw) as { tag?: unknown; who?: unknown; picks?: unknown } | null
 
 // A pasted reply (copy-prompt, or the Claude Code skill). Its tag names the shortlist the prompt was numbered from, and
@@ -45,8 +51,13 @@ export function check(raw: unknown, candidates: string[], profile: string): Chec
   if (!data || !Array.isArray(data.picks)) return null
   const body = squash(profile)
   const clean = (s: unknown, max: number) => (typeof s === 'string' ? s.replace(LINKS, '').replace(/\s+/g, ' ').trim().slice(0, max) : '')
-  // A number the profile doesn't contain ("10 years" for a 6-year career) was invented.
-  const honest = (s: string) => (s.match(/\d[\d,.]*/g) ?? []).every(n => profile.includes(n.replace(/[.,]+$/, '')))
+  // A number the profile doesn't contain ("10 years" or "a decade" for a 6-year career) was invented. A number word passes
+  // when the profile has the word or its digits.
+  const digits = new Set(profile.match(/\d+/g))
+  const words = new Set(profile.toLowerCase().match(/[a-z]+/g))
+  const honest = (s: string) =>
+    (s.match(/\d[\d,.]*/g) ?? []).every(n => profile.includes(n.replace(/[.,]+$/, ''))) &&
+    (s.toLowerCase().match(/[a-z]+/g) ?? []).every(w => !NUMBER_WORDS.has(w) || words.has(w) || digits.has(String(NUMBER_WORDS.get(w))))
   let dropped = 0
   const picks: AiPick[] = []
   for (const p of data.picks as { n?: unknown; fit?: unknown; why?: unknown; tradeoff?: unknown }[]) {
