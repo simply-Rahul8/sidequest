@@ -43,7 +43,7 @@ const TRACKING = /[?&](utm_[a-z]+|ref|aff|affiliate|fbclid|gclid)=/i
 const HTML = /<\/?[a-z][^>]*>/i
 const FILLER = /\b(leverage[sd]?|leveraging|synergy|revolutioni[sz]e|game[- ]changer|seamless(ly)?|cutting[- ]edge|unlock your)\b/i
 // E10: bare words like these match ordinary prose ("industrial training") and drown the real signals
-const GENERIC = /^(technology|media|training|business|services|management|operations)$/i
+const GENERIC = /^(technology|media|training|business|services|management|operations|engineering)$/i
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
 const DATE = /^\d{4}-\d{2}-\d{2}$/
 const STALE_DAYS = 180

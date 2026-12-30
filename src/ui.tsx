@@ -38,7 +38,8 @@ export function Segmented<T>({ label, name, value, options, onChange }: {
   )
 }
 
-// E4: for thin or missing profiles. The answers are matched like profile text.
+// E4: for thin or missing profiles. The first two answers are matched like profile text; the third names the buyers a
+// member knows (U8).
 const QUESTIONS = [
   ['What do you do, or what are you studying?', 'e.g. B.Com final year, or accounts executive at a trading firm'],
   ['Which tools or skills do you use?', 'e.g. Tally, Excel, Canva, Python'],

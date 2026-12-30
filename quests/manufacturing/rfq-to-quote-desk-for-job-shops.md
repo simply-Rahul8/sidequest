@@ -78,7 +78,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [estimation engineer, proposal engineer, costing engineer, sales engineer, mechanical engineer, production engineer, design engineer, purchase executive]
-  industries: [manufacturing, fabrication, engineering, machining, industrial equipment, automotive components]
+  industries: [manufacturing, fabrication, engineering goods, machining, industrial equipment, automotive components]
   skills: [estimation, costing, quotation, autocad, solidworks, bom, technical drawings, excel]
   synonyms: [rfq, techno-commercial offer, quote, tender, indiamart]
   strong_if:

@@ -108,7 +108,7 @@ export function Intake({ quests, onProfile }: { quests: Quest[] | null; onProfil
             )}
 
             {mode === 'ask' && (
-              <form onSubmit={e => { e.preventDefault(); onProfile({ text: answers.filter(Boolean).join('\n'), source: 'ask' }) }}>
+              <form onSubmit={e => { e.preventDefault(); onProfile({ text: answers.slice(0, 2).filter(Boolean).join('\n'), source: 'ask', reach: answers[2] }) }}>
                 <Questions values={answers} onChange={setAnswers} />
                 <button className="primary" disabled={!answers.some(a => a.trim())}>Find my 10</button>
               </form>

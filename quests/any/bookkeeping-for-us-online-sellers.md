@@ -80,7 +80,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [bookkeeper, accountant, accounts executive, quickbooks bookkeeper, us accountant]
-  industries: [accounting, ecommerce, finance and accounting outsourcing]
+  industries: [accounting, finance and accounting outsourcing]
   skills: [quickbooks, xero, bank reconciliation, accounts payable, us gaap]
   synonyms: [bookkeeping, us bookkeeping, ecommerce accounting, quickbooks online, month-end close]
   strong_if:

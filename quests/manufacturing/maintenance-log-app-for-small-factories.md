@@ -88,7 +88,7 @@ hours_min: 15
 start_while_employed: true
 fit:
   roles: [maintenance engineer, plant engineer, production engineer, mechanical engineer, software developer, full stack developer, quality engineer]
-  industries: [manufacturing, automotive components, textiles, engineering, plastics, food processing]
+  industries: [manufacturing, automotive components, textiles, engineering goods, plastics, food processing]
   skills: [preventive maintenance, tpm, cmms, react, python, databases, speech-to-text]
   synonyms: [breakdown maintenance, maintenance register, mttr, mtbf, plant maintenance, oee]
   strong_if:

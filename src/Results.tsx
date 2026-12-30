@@ -1,8 +1,9 @@
 // Your 10: settings and the text we read on one side, the quests on the other, re-ranked as either changes (U9, E13-E15, E71).
 // "Personalize with AI" re-ranks the shortlist on the free pool and adds reasons quoted from the profile.
 import { useMemo, useState } from 'react'
-import { guessLevel, guessRegion, pick, rank, type Chips, type Match } from './match.ts'
-import type { Quest } from './quest.ts'
+import { guessLevel, guessRegion, kinds, pick, rank, reach, variants, type Buyer, type Chips, type Kind, type Match } from './match.ts'
+import { BUYER_TAGS, type Quest } from './quest.ts'
+import { BUYER_WORDS } from './synonyms.ts'
 import { IST, nonLatinShare } from './format.ts'
 import { personalize, type AiError } from './ai.ts'
 import { check, type AiPick, type Checked } from './check.ts'
@@ -12,15 +13,20 @@ import type { Me } from './account.tsx'
 import { Excerpt, QuestCard } from './QuestCard.tsx'
 import { Icon, Questions, Segmented, narrow } from './ui.tsx'
 
-export type Profile = { text: string; source: 'pdf' | 'export' | 'paste' | 'ask' }
+// `reach` is the answer to "Which kinds of businesses do you know people in?", kept apart for buyer matching (U8).
+export type Profile = { text: string; source: 'pdf' | 'export' | 'paste' | 'ask'; reach?: string }
 
 const LEVEL = { 1: 'No-code', 2: 'Automations', 3: 'Code' }
+const KIND: Record<Kind, string> = { industries: 'Industries', roles: 'Roles', skills: 'Skills and tools' }
+const flip = <T,>(list: T[], x: T) => (list.includes(x) ? list.filter(y => y !== x) : [...list, x])
 const SOURCE = { pdf: 'From your PDF', export: 'From your data export', paste: 'Pasted text', ask: 'Your answers' }
 const RELAXED: Record<string, (c: Chips) => string> = {
   hours: c => `fit ${c.hours} hours a week`,
   budget: c => `start under $${c.budget_usd}`,
   region: () => 'sell outside India',
   keep_job: () => 'can start while you keep your job',
+  sell_to: c => (c.sell_to === 'people' ? 'sell to people' : 'sell to businesses'),
+  offer: c => (c.offer === 'product' ? 'are products' : 'are services'),
 }
 
 type Personal = { key: string; who: string; picks: AiPick[]; model: string; removed: number; via?: Via }
@@ -40,15 +46,39 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const [editing, setEditing] = useState(false)
   const [extra, setExtra] = useState(['', '', ''])
   const [chosen, setChosen] = useState<Chips>({})
-  const text = [own, ...extra].filter(s => s.trim()).join('\n')
+  // Review edits (U9): terms turned off or added, and buyers added or turned off.
+  const [off, setOff] = useState<string[]>([])
+  const [added, setAdded] = useState<string[]>([])
+  const [buyerAdd, setBuyerAdd] = useState<Buyer[]>([])
+  const [buyerOff, setBuyerOff] = useState<Buyer[]>([])
+  const [draft, setDraft] = useState('')
+  const [miss, setMiss] = useState('')
+  // The third answer names buyers, not the member's background, so it feeds `buyers` below instead of the text.
+  const text = [own, extra[0], extra[1], ...added].filter(s => s.trim()).join('\n')
   // Guesses follow the text until the member picks a value themselves.
   const chips: Chips = { level: guessLevel(text), region: guessRegion(text) === 'IN' || IST ? 'IN' : 'global', ...chosen }
   const region = chips.region ?? 'IN'
-  const ranked = useMemo(() => rank(text, quests), [text, quests])
+  // Buyers come only from the answer about who they know and the chips, never from the profile at large (U8).
+  const answered = useMemo(() => reach([profile.reach ?? '', extra[2]].join('\n')), [profile.reach, extra])
+  const shownBuyers = useMemo(() => [...new Set([...answered, ...buyerAdd])], [answered, buyerAdd])
+  const buyers = useMemo(() => shownBuyers.filter(t => !buyerOff.includes(t)), [shownBuyers, buyerOff])
+  const ranked = useMemo(() => rank(text, quests, { drop: off, buyers }), [text, quests, off, buyers])
   const { picks, relaxed, pool } = pick(ranked, chips)
   const matched = picks.filter(m => m.score > 0)
   const explore = picks.filter(m => m.score === 0)
   const terms = [...new Set(matched.flatMap(m => m.matched))]
+  const kind = useMemo(() => kinds(quests), [quests])
+  // Every phrase a member can add, mapped to the term it stands for.
+  const vocab = useMemo(() => new Map([...kind.keys()].flatMap(t => variants(t).map(v => [v, t] as const))), [kind])
+  const seen = [...new Set([...ranked.flatMap(m => m.matched), ...off])]
+  function addTerm() {
+    const t = vocab.get(draft.trim().toLowerCase())
+    if (!t) return setMiss(draft.trim())
+    setOff(o => o.filter(x => x !== t))
+    if (!seen.includes(t)) setAdded(a => [...a, t])
+    setDraft('')
+    setMiss('')
+  }
   const thin = matched.length < 3
   // On phones the panel folds to one line so the quests come first; on wider screens it stays open.
   const [sideOpen, setSideOpen] = useState(() => !narrow())
@@ -69,7 +99,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const [ownAi, setOwnAi] = useState<OwnMode | null>(null)
   const [sharing, setSharing] = useState(false)
   const [aiState, setAiState] = useState<'' | 'running' | AiError>('')
-  const key = JSON.stringify([text, chips])
+  const key = JSON.stringify([text, chips, off, buyers])
   const made = personal?.key === key ? personal : null
   const ai = keywordView ? null : made
   const canAi = !!me?.ai && (me.signedIn || me.signInEnabled)
@@ -128,6 +158,10 @@ export function Results({ quests, profile, onReset, me, onMe }: {
                 options={[[1, 'No-code'], [2, 'Automations'], [3, 'Code']]} />
               <Segmented<'IN' | 'global'> label="Market" name="region" value={region} onChange={r => set({ region: r })}
                 options={[['IN', 'India'], ['global', 'Global']]} />
+              <Segmented<Chips['sell_to']> label="Sell to" name="sell_to" value={chips.sell_to} onChange={sell_to => set({ sell_to })}
+                options={[[undefined, 'Anyone'], ['business', 'Businesses'], ['people', 'People']]} />
+              <Segmented<Chips['offer']> label="What you sell" name="offer" value={chips.offer} onChange={offer => set({ offer })}
+                options={[[undefined, 'Either'], ['service', 'Services'], ['product', 'Products']]} />
               <Segmented label="Hours you have a week" name="hours" value={chips.hours} onChange={hours => set({ hours })}
                 options={[[undefined, 'Any'], [5, '5'], [10, '10'], [20, '20']]} />
               <Segmented label="Budget to start" name="budget" value={chips.budget_usd} onChange={b => set({ budget_usd: b })}
@@ -146,6 +180,43 @@ export function Results({ quests, profile, onReset, me, onMe }: {
             <details className="fold" open={openRead}>
               <summary>What we read <span className="meta">{SOURCE[profile.source]}</span></summary>
               <div className="fold-body">
+                <div className="read-as">
+                  <p className="small">Turn off anything we read wrong, or add what's missing. The list re-ranks as you go.</p>
+                  {(Object.keys(KIND) as Kind[]).map(k => {
+                    const ts = seen.filter(t => kind.get(t) === k).sort()
+                    return ts.length > 0 && (
+                      <div key={k}>
+                        <p className="label">{KIND[k]}</p>
+                        <div className="chips">
+                          {ts.map(t => (
+                            <button key={t} type="button" className="chip" aria-pressed={!off.includes(t)} onClick={() => setOff(o => flip(o, t))}>{t}</button>
+                          ))}
+                        </div>
+                      </div>
+                    )
+                  })}
+                  <div>
+                    <p className="label">Buyers you know</p>
+                    <div className="chips">
+                      {shownBuyers.map(t => (
+                        <button key={t} type="button" className="chip" aria-pressed={!buyerOff.includes(t)} onClick={() => setBuyerOff(o => flip(o, t))}>
+                          {BUYER_WORDS[t][0]}
+                        </button>
+                      ))}
+                      <select className="chip-add" value="" aria-label="Add buyers you know" onChange={e => setBuyerAdd(a => [...a, e.target.value as Buyer])}>
+                        <option value="">{shownBuyers.length ? 'Add more' : 'Add who you know'}</option>
+                        {BUYER_TAGS.filter(t => !shownBuyers.includes(t)).map(t => <option key={t} value={t}>{BUYER_WORDS[t][0]}</option>)}
+                      </select>
+                    </div>
+                  </div>
+                  <form className="row" onSubmit={e => { e.preventDefault(); addTerm() }}>
+                    <input className="field" list="sq-terms" value={draft} onChange={e => { setDraft(e.target.value); setMiss('') }}
+                      placeholder="Add what we missed" aria-label="Add a role, industry or skill" />
+                    <button className="secondary" disabled={!draft.trim()}>Add</button>
+                  </form>
+                  <datalist id="sq-terms">{[...kind.keys()].sort().map(t => <option key={t} value={t} />)}</datalist>
+                  {miss && <p className="small" role="status">No quest uses “{miss}” yet. Try a nearby word, or edit the text below.</p>}
+                </div>
                 <button type="button" className="textlink" onClick={() => setEditing(!editing)}>{editing ? 'Done' : 'Edit the text'}</button>
                 {editing
                   ? <textarea className="field" rows={14} value={own} onChange={e => setOwn(e.target.value)} aria-label="Profile text" />

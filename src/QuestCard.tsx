@@ -2,6 +2,7 @@
 import { Fragment } from 'react'
 import { marks, type Match } from './match.ts'
 import type { Evidence, Quest } from './quest.ts'
+import { BUYER_WORDS } from './synonyms.ts'
 import { amountText, dateText, host, marketFor, money, num, paragraphs, priceText, stale, type Market } from './format.ts'
 import { CopyButton, Icon } from './ui.tsx'
 import type { AiPick } from './check.ts'
@@ -62,6 +63,9 @@ export function Summary({ m, n, region, text, ai }: Props) {
           <span className="q-why">
             Matched in your profile: {found.map((t, i) => <Fragment key={t}>{i > 0 && ', '}<mark>{t}</mark></Fragment>)}
           </span>
+        )}
+        {!ai?.why.length && !!m.reach?.length && (
+          <span className="q-why">Buyers you know: {m.reach.map(t => BUYER_WORDS[t][0]).join(', ')}</span>
         )}
         {m.stretch && <span className="q-stretch">Stretch quest, one level up. Learn first: {q.learn_first}</span>}
       </span>

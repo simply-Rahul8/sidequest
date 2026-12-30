@@ -1,10 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { guessLevel, guessRegion, has, marks, pick, rank, type Match } from '../src/match.ts'
+import { guessLevel, guessRegion, has, kinds, marks, pick, rank, reach, type Match } from '../src/match.ts'
 import type { Quest } from '../src/quest.ts'
 
 const quest = (id: string, field: string, level: 1 | 2 | 3, fit: Partial<Quest['fit']> = {}, extra: Partial<Quest> = {}) =>
   ({
     id, field, level, regions: ['IN', 'global'], hours_min: 5, start_cost_usd: 100, start_while_employed: true,
+    buyer_tags: ['smbs'], offer_type: 'setup-consulting',
     fit: { roles: [], industries: [], skills: [], synonyms: [], strong_if: [], ...fit }, ...extra,
   }) as Quest
 
@@ -49,6 +50,62 @@ describe('rank', () => {
 
   it('breaks ties by id so results never shuffle (E11)', () => {
     expect(rank('nothing relevant here', quests).map(m => m.quest.id)).toEqual(['excel-everywhere', 'gst', 'reels'])
+  })
+
+  it('leaves out terms the member turned off in review (U9)', () => {
+    const r = rank('Accountant in an accounting firm. Skills: GST, Tally', quests, { drop: ['gst'] })
+    expect(r[0].matched).toEqual(['accounting', 'tally'])
+  })
+})
+
+describe('synonyms (E9)', () => {
+  it('finds a fit term through its synonyms and highlights the word the profile used', () => {
+    const ca = quest('ca', 'finance', 2, { roles: ['chartered accountant'] })
+    const text = 'Practising CA in Pune'
+    expect(rank(text, [ca])[0].matched).toEqual(['chartered accountant'])
+    expect(marks(text, ['chartered accountant']).filter(r => r.hit).map(r => r.text)).toEqual(['CA'])
+  })
+
+  it('expands an ambiguous short form to both meanings', () => {
+    const r = rank('PM at a fintech', [quest('product', 'software', 2, { roles: ['product manager'] }), quest('project', 'any', 2, { roles: ['project manager'] })])
+    expect(r.every(m => m.score > 0)).toBe(true)
+  })
+
+  it('counts a quest that lists two wordings of one meaning once', () => {
+    const both = quest('both', 'ecommerce', 1, { skills: ['cod', 'cash on delivery'] })
+    const one = quest('one', 'ecommerce', 1, { skills: ['cod'] })
+    const [a, b] = [rank('COD orders', [both, one]), rank('COD orders', [one, both])]
+    expect(a[0].score).toBe(b[0].score)
+    expect(a[0].matched).toEqual(['cash on delivery'])
+  })
+
+  it('treats hyphens and spaces in a term alike', () => {
+    expect(has('Frontend developer', 'front-end developer')).toBe(true)
+    expect(has('Front end developer', 'front-end developer')).toBe(true)
+    expect(has('Shopify and ecommerce', 'e-commerce')).toBe(true)
+    expect(has('Excellent communication', 'excel')).toBe(false)
+  })
+
+  it('files each term under its heaviest field for the review chips', () => {
+    const k = kinds([quest('a', 'any', 1, { industries: ['retail'], skills: ['video editing'] }), quest('b', 'any', 1, { roles: ['video editor'] })])
+    expect(k.get('retail')).toBe('industries')
+    expect(k.get('video editor')).toBe('roles')
+  })
+})
+
+describe('buyers you know (U8)', () => {
+  it('reads buyer tags from the answer about who the member knows', () => {
+    expect(reach('Clinics, a few CA firms and local shops')).toEqual(['ca-firms', 'clinics', 'retail-shops'])
+    expect(reach('')).toEqual([])
+  })
+
+  it('lifts quests for the buyers the member knows, even with no matching terms', () => {
+    const clinic = quest('clinic', 'healthcare', 1, {}, { buyer_tags: ['clinics'] })
+    const shop = quest('shop', 'agri-msme', 1, {}, { buyer_tags: ['retail-shops'] })
+    const r = rank('', [shop, clinic], { buyers: ['clinics'] })
+    expect(r.map(m => m.quest.id)).toEqual(['clinic', 'shop'])
+    expect(r[0].score).toBeGreaterThan(0)
+    expect(r[0].reach).toEqual(['clinics'])
   })
 })
 
@@ -103,6 +160,26 @@ describe('pick (E12, E14, E15)', () => {
     expect(relaxed).toEqual(['region'])
     expect(picks).toHaveLength(10)
     expect(picks[0].quest.regions).toEqual(['global'])
+  })
+
+  it('never relaxes a setting that filters nothing', () => {
+    const { relaxed } = pick(ranked(Array(6).fill([2])), { region: 'IN', hours: 20 })
+    expect(relaxed).toEqual([])
+  })
+
+  it('filters by who pays and what is sold, and ranks quests let back in below the ones that fit (E13)', () => {
+    const r = ranked(Array(12).fill([2]))
+    for (const i of [7, 9, 11]) r[i].quest.buyer_tags = ['students']
+    const people = pick(r, { level: 3, sell_to: 'people' })
+    expect(people.relaxed).toEqual(['sell_to'])
+    expect(people.picks).toHaveLength(10)
+    expect(people.picks.slice(0, 3).map(m => m.quest.id)).toEqual(['q07', 'q09', 'q11'])
+
+    for (const m of r) m.quest.offer_type = 'app-saas'
+    r[0].quest.offer_type = 'automation'
+    const products = pick(r, { level: 3, offer: 'product' })
+    expect(products.relaxed).toEqual([])
+    expect(products.picks.every(m => m.quest.offer_type === 'app-saas')).toBe(true)
   })
 })
 
