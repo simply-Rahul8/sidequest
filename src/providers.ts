@@ -33,11 +33,16 @@ export const PROVIDERS: Record<Provider, { name: string; models: Model[] }> = {
   },
 }
 
-// E33: the provider from the key's prefix. Anthropic's keys also start with "sk-", so they are checked first.
+// E33: the provider from the key's prefix. Anthropic's keys also start with "sk-", so they are checked first. Gemini keys
+// made in AI Studio since 28 May 2026 are "auth" keys starting "AQ."; older ones start "AIza". Both go in x-goog-api-key.
 export function detect(key: string): Provider | null {
   if (!/^[\x21-\x7e]{20,}$/.test(key)) return null
-  return key.startsWith('sk-ant-') ? 'anthropic' : key.startsWith('sk-') ? 'openai' : key.startsWith('AIza') ? 'google' : null
+  return key.startsWith('sk-ant-') ? 'anthropic' : key.startsWith('sk-') ? 'openai' : key.startsWith('AIza') || key.startsWith('AQ.') ? 'google' : null
 }
+
+// A key pasted with its label or quotes ("GEMINI_API_KEY=AQ.…", "'sk-…'") still works: keys never hold spaces, =, :,
+// quotes or commas, so the part with a known prefix is the key.
+export const keyOf = (raw: string) => raw.split(/[\s=:"'`,;]+/).find(t => detect(t)) ?? raw.trim()
 
 // E36: the prompt at about 3 characters a token, plus the answer and the model's thinking.
 export const cost = (m: Model, promptChars: number, outTokens = 3000) => (Math.ceil(promptChars / 3) * m.price[0] + outTokens * m.price[1]) / 1e6

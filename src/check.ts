@@ -66,7 +66,7 @@ export function check(raw: unknown, candidates: string[], profile: string): Chec
     if (!id || picks.some(x => x.id === id)) { dropped++; continue }
     const why: Reason[] = []
     for (const r of Array.isArray(p.why) ? (p.why as { point?: unknown; quote?: unknown }[]) : []) {
-      const point = clean(r?.point, 200)
+      const point = clean(r?.point, 200).replace(/\.+$/, '') // cards add ": " and the quote, so no full stop of its own
       const quote = clean(r?.quote, 200)
       if (point && squash(quote).length >= 4 && body.includes(squash(quote)) && honest(point)) why.push({ point, quote })
       else dropped++

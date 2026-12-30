@@ -82,6 +82,11 @@ describe('check (E20, E38, E39)', () => {
     expect(pick(undefined)).toEqual({ id: 'a', fit: 'good', why: [] })
   })
 
+  it('drops a reason’s closing full stop, since the card follows it with the quote', () => {
+    const out = check({ picks: [{ n: 1, fit: 'good', why: [{ point: 'You file GST returns.', quote: 'GST returns and Tally' }] }] }, ['a'], profile)
+    expect(out?.picks[0].why[0].point).toBe('You file GST returns')
+  })
+
   it('treats number words as numbers: "a decade" needs a decade, or 10, in the profile', () => {
     const who = (w: string, p = profile) => check({ who: w, picks: [{ n: 1, fit: 'good', why: [] }] }, ['a'], p)!.who
     expect(who('You bring a decade of GST work.')).toBe('')

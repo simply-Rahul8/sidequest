@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PROVIDERS, cost, detect, runWithKey } from '../src/providers.ts'
+import { PROVIDERS, cost, detect, keyOf, runWithKey } from '../src/providers.ts'
 import { SCHEMA, brief, prompt, tagOf } from '../src/prompt.ts'
 import { PASTE_MAX, pastePrompt } from '../src/OwnAi.tsx'
 import { readReply } from '../src/check.ts'
@@ -31,9 +31,18 @@ describe('own keys: the provider and the price (E33, E36)', () => {
     expect(detect(`sk-proj-${'a'.repeat(20)}`)).toBe('openai')
     expect(detect(`sk-${'a'.repeat(20)}`)).toBe('openai')
     expect(detect(`AIza${'a'.repeat(30)}`)).toBe('google')
+    expect(detect(`AQ.Ab8-x_${'a'.repeat(40)}`)).toBe('google') // AI Studio's auth keys, since May 2026
     expect(detect('sk-ant-short')).toBeNull()
     expect(detect('this is not a key, just some words')).toBeNull()
     expect(detect(`sk-proj-ключ${'a'.repeat(20)}`)).toBeNull()
+  })
+
+  it('finds the key in a pasted line that carries a label or quotes', () => {
+    const gemini = `AQ.Ab8-x_${'a'.repeat(40)}`
+    expect(keyOf(`GEMINI_API_KEY=${gemini}`)).toBe(gemini)
+    expect(keyOf(`my key = ${gemini}\n`)).toBe(gemini)
+    expect(keyOf(`"sk-ant-api03-${'b'.repeat(30)}"`)).toBe(`sk-ant-api03-${'b'.repeat(30)}`)
+    expect(keyOf('  not a key  ')).toBe('not a key')
   })
 
   it('prices a run from the prompt size plus 3,000 output tokens', () => {

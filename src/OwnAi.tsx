@@ -4,7 +4,7 @@ import { useId, useState } from 'react'
 import { prepare, trim } from './ai.ts'
 import { check, readReply, type Checked } from './check.ts'
 import { SCHEMA, pasteable, prompt, type Brief } from './prompt.ts'
-import { PROVIDERS, cost, detect, runWithKey, type KeyError } from './providers.ts'
+import { PROVIDERS, cost, detect, keyOf, runWithKey, type KeyError } from './providers.ts'
 import { CopyButton, Segmented } from './ui.tsx'
 
 export type OwnMode = 'key' | 'paste'
@@ -74,7 +74,8 @@ export function OwnAi<T>({ mode, onMode, task, onDone }: {
   const [chars, setChars] = useState(0)
   const [error, setError] = useState('')
   const id = useId() // a personalize panel and kit panels can be open together, each with its own radio group
-  const provider = detect(apiKey.trim())
+  const key = keyOf(apiKey)
+  const provider = detect(key)
   const name = provider ? PROVIDERS[provider].name : ''
   const models = provider ? PROVIDERS[provider].models : []
   const model = models.find(m => m.id === modelId) ?? models[0]
@@ -85,7 +86,7 @@ export function OwnAi<T>({ mode, onMode, task, onDone }: {
     setBusy(true)
     setError('')
     setChars(0)
-    const out = await runWithKey(provider, model.id, apiKey.trim(), task.messages, { schema: task.schema, name: task.name, onProgress: task.stream ? setChars : undefined })
+    const out = await runWithKey(provider, model.id, key, task.messages, { schema: task.schema, name: task.name, onProgress: task.stream ? setChars : undefined })
     setBusy(false)
     if (!out.ok) return setError(SAYS[out.error](name, model.label) + (out.error === 'other' && out.detail ? ` It said: ${out.detail}` : ''))
     const r = task.read(out.result, false)
@@ -112,11 +113,11 @@ export function OwnAi<T>({ mode, onMode, task, onDone }: {
         <>
           <label className="own-field">
             <span>Claude, OpenAI or Gemini API key</span>
-            <input className="field" type="password" autoComplete="off" spellCheck={false} value={apiKey} placeholder="sk-ant-…, sk-… or AIza…"
+            <input className="field" type="password" autoComplete="off" spellCheck={false} value={apiKey} placeholder="sk-ant-…, sk-…, AIza… or AQ.…"
               onChange={e => { tabKey = e.target.value; setApiKey(e.target.value); setError('') }} />
             <small>
               {apiKey.trim() && !provider
-                ? "That doesn't look like a Claude (sk-ant-), OpenAI (sk-) or Gemini (AIza) key."
+                ? "That doesn't look like a Claude (sk-ant-), OpenAI (sk-) or Gemini (AIza or AQ.) key."
                 : 'It stays in this tab until you close it and goes only to that provider, never to SideQuest.'}
             </small>
           </label>

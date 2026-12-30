@@ -21,4 +21,4 @@ jobs:
       - run: npm run build
       - run: npm run -s eval
       - name: No API keys or tokens in the build output (E53)
-        run: "! grep -rEn 'sk-ant-[A-Za-z0-9_-]{8}|sk-proj-[A-Za-z0-9_-]{8}|AIza[0-9A-Za-z_-]{30}|gh[pousr]_[A-Za-z0-9]{30}|github_pat_' dist"
+        run: "! grep -rEn 'sk-ant-[A-Za-z0-9_-]{8}|sk-proj-[A-Za-z0-9_-]{8}|AIza[0-9A-Za-z_-]{30}|AQ[.][0-9A-Za-z_-]{30}|gh[pousr]_[A-Za-z0-9]{30}|github_pat_' dist"
