@@ -56,7 +56,7 @@ If it says the answer is unusable or stale, repeat steps 3 and 4.
 
 ## 6. Hand it over
 
-Show the top picks with their reasons, the path to `my10/my-10.md`, and the link. Say plainly:
+Show the top picks with their reasons and what to watch out for, the path to `my10/my-10.md`, and the link. Say plainly:
 
 - the link carries quest ids only;
 - the profile stayed on this computer and in this conversation;

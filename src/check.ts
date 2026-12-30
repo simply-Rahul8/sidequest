@@ -3,7 +3,8 @@
 import { tagOf } from './prompt.ts'
 
 export type Reason = { point: string; quote: string }
-export type AiPick = { id: string; fit: 'strong' | 'good' | 'stretch'; why: Reason[] }
+// `tradeoff` (U10) is optional: rankings saved before it existed, and answers that leave it out, still count.
+export type AiPick = { id: string; fit: 'strong' | 'good' | 'stretch'; why: Reason[]; tradeoff?: string }
 export type Checked = { who: string; picks: AiPick[]; dropped: number }
 
 const FITS = ['strong', 'good', 'stretch']
@@ -48,7 +49,7 @@ export function check(raw: unknown, candidates: string[], profile: string): Chec
   const honest = (s: string) => (s.match(/\d[\d,.]*/g) ?? []).every(n => profile.includes(n.replace(/[.,]+$/, '')))
   let dropped = 0
   const picks: AiPick[] = []
-  for (const p of data.picks as { n?: unknown; fit?: unknown; why?: unknown }[]) {
+  for (const p of data.picks as { n?: unknown; fit?: unknown; why?: unknown; tradeoff?: unknown }[]) {
     const n = Number(String(p?.n ?? '').replace(/[^\d]/g, '')) // a chatbot may write "#3" or "3"
     const id = Number.isInteger(n) ? candidates[n - 1] : undefined
     if (!id || picks.some(x => x.id === id)) { dropped++; continue }
@@ -60,7 +61,9 @@ export function check(raw: unknown, candidates: string[], profile: string): Chec
       else dropped++
     }
     const fit = String(p.fit ?? '').toLowerCase()
-    picks.push({ id, fit: FITS.includes(fit) ? (fit as AiPick['fit']) : 'good', why: why.slice(0, 2) })
+    // Advice, so there's no quote to verify; one with a number the profile lacks is left out like an invented reason.
+    const tradeoff = clean(p.tradeoff, 160)
+    picks.push({ id, fit: FITS.includes(fit) ? (fit as AiPick['fit']) : 'good', why: why.slice(0, 2), ...(tradeoff && honest(tradeoff) && { tradeoff }) })
   }
   const who = clean(data.who, 240)
   return { who: honest(who) ? who : '', picks: picks.slice(0, 10), dropped }

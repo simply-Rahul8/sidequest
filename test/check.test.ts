@@ -72,4 +72,13 @@ describe('check (E20, E38, E39)', () => {
     expect(check('Sorry, I cannot help with that.', ['a'], profile)).toBeNull()
     expect(check({ picks: 'none' }, ['a'], profile)).toBeNull()
   })
+
+  it('keeps a short tradeoff, without links or numbers the profile lacks (U10)', () => {
+    const pick = (tradeoff: unknown) => check({ picks: [{ n: 1, fit: 'good', why: [], tradeoff }] }, ['a'], profile)!.picks[0]
+    expect(pick('You have not sold to clinics yet; see https://x.example first.').tradeoff).toBe('You have not sold to clinics yet; see first.')
+    expect(pick(`Learn the CRM first. ${'x'.repeat(300)}`).tradeoff).toHaveLength(160)
+    expect(pick('Expect 6 months before it pays').tradeoff).toBeUndefined()
+    expect(pick('You already file for 40 clients, so time is tight.').tradeoff).toBe('You already file for 40 clients, so time is tight.')
+    expect(pick(undefined)).toEqual({ id: 'a', fit: 'good', why: [] })
+  })
 })

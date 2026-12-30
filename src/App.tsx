@@ -1,5 +1,5 @@
 // The flow: a profile in, then your 10. Matching runs in the browser; signing in only unlocks the free AI allowance.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Quest } from './quest.ts'
 import { Intake } from './Intake.tsx'
 import { Results, SAVED_AI, type Profile } from './Results.tsx'
@@ -8,6 +8,9 @@ import { REPO } from './QuestCard.tsx'
 import { Account, useMe, useSignInNotice } from './account.tsx'
 import { sharedBy, sharedIds } from './share.ts'
 import { Shared } from './Shared.tsx'
+import { Sprint } from './Sprint.tsx'
+
+const sprintOf = (hash: string) => /^#sprint=([a-z0-9]+(?:-[a-z0-9]+)*)$/.exec(hash)?.[1] ?? null
 
 // E37: the profile survives the sign-in round trip and a reload, in this tab only; it never leaves the device.
 const SAVED = 'sq_profile'
@@ -20,13 +23,31 @@ export default function App() {
   const [failed, setFailed] = useState(false)
   const [profile, setProfile] = useState<Profile | null>(saved)
   const [shared, setShared] = useState(() => sharedIds(location.hash))
-  const own = () => { history.replaceState(null, '', location.pathname); setShared(null); scrollTo(0, 0) }
-  // Opening another shared link in this tab changes only the hash.
+  const [sprint, setSprint] = useState(() => sprintOf(location.hash))
+  // Back from a sprint returns to the same place in the list, which stays mounted underneath it.
+  const onSprint = useRef(sprint)
+  const listY = useRef(0)
+  const own = () => {
+    history.replaceState(null, '', location.pathname)
+    onSprint.current = null
+    listY.current = 0
+    setShared(null)
+    setSprint(null)
+    scrollTo(0, 0)
+  }
+  useEffect(() => {
+    if (!sprint && listY.current) scrollTo(0, listY.current)
+  }, [sprint])
+  // Opening another shared link, or a quest's sprint, in this tab changes only the hash.
   useEffect(() => {
     const read = () => {
       const ids = sharedIds(location.hash)
+      const s = sprintOf(location.hash)
+      if (s && !onSprint.current) listY.current = scrollY
+      onSprint.current = s
       setShared(ids)
-      if (ids) scrollTo(0, 0)
+      setSprint(s)
+      if (ids || s) scrollTo(0, 0)
     }
     addEventListener('hashchange', read)
     return () => removeEventListener('hashchange', read)
@@ -44,6 +65,7 @@ export default function App() {
     fetch('/catalog.json').then(r => (r.ok ? r.json() : Promise.reject(r.status))).then(setQuests, () => setFailed(true))
   }, [])
   const reset = () => { setProfile(null); own() }
+  const sprintQuest = sprint ? quests?.find(q => q.id === sprint) : undefined
 
   return (
     <>
@@ -62,11 +84,17 @@ export default function App() {
       <main>
         {notice && <p className="note page-note" role="status">{notice}</p>}
         {failed && <p className="note page-note" role="alert">The quest library didn't load. Reload the page to try again.</p>}
-        {shared && quests && <Shared quests={shared.flatMap(id => quests.find(q => q.id === id) ?? [])} by={sharedBy(location.hash)} onOwn={own} />}
-        {!shared && !profile && <Intake quests={quests} onProfile={p => { setProfile(p); scrollTo(0, 0) }} />}
-        {!shared && profile && (quests
-          ? <Results quests={quests} profile={profile} onReset={reset} me={me} onMe={setMe} />
-          : <p className="note page-note">Loading the quest library…</p>)}
+        {sprint && !quests && !failed && <p className="note page-note">Loading the quest library…</p>}
+        {sprint && quests && (sprintQuest
+          ? <Sprint q={sprintQuest} onBack={() => (history.length > 1 ? history.back() : own())} />
+          : <p className="note page-note">That quest isn't in the library any more. <button type="button" className="textlink" onClick={own}>See your quests</button></p>)}
+        <div hidden={!!sprint}>
+          {shared && quests && <Shared quests={shared.flatMap(id => quests.find(q => q.id === id) ?? [])} by={sharedBy(location.hash)} onOwn={own} />}
+          {!shared && !profile && <Intake quests={quests} onProfile={p => { setProfile(p); scrollTo(0, 0) }} />}
+          {!shared && profile && (quests
+            ? <Results quests={quests} profile={profile} onReset={reset} me={me} onMe={setMe} />
+            : <p className="note page-note">Loading the quest library…</p>)}
+        </div>
       </main>
 
       <footer className="foot">

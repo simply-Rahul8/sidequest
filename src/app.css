@@ -226,7 +226,18 @@ textarea.field { resize: vertical; }
 .side-body { display: grid; gap: 24px; padding-top: 24px; }
 .title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 .title-row .textlink { flex: none; font-size: 14px; }
-.shared { max-width: 860px; margin: 0 auto; padding: 24px 32px 96px; }
+.shared, .sprint { max-width: 860px; margin: 0 auto; padding: 24px 32px 96px; }
+.sprint { display: grid; gap: 28px; align-content: start; }
+.sprint section { display: grid; gap: 8px; }
+.sprint h2 { font: 400 22px/1.2 var(--serif); }
+.sprint .label { color: var(--text-3); font-size: 13px; }
+.sprint ol { display: grid; gap: 4px; margin: 0; padding-left: 20px; }
+.sprint dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; }
+.sprint dt { color: var(--text-3); font-size: 13px; line-height: 24px; }
+.sprint-start { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 16px; }
+.sprint-start label { display: grid; gap: 4px; color: var(--text-2); font-size: 13px; }
+.sprint-start .field { width: auto; }
+.back { justify-self: start; font-size: 14px; }
 .settings { display: grid; gap: 16px; }
 .seg { min-width: 0; margin: 0; padding: 0; border: 0; }
 .seg legend { margin-bottom: 8px; padding: 0; color: var(--text-2); font-size: 13px; }
@@ -362,6 +373,11 @@ textarea.field { resize: vertical; }
 .message-actions { display: flex; align-items: center; gap: 16px; }
 .message .note { background: var(--card); } /* a note inside a message box would vanish into its background */
 .days li span { margin-right: 8px; color: var(--text-3); font: 12px var(--mono); }
+.playbook .checklist, .sprint .checklist { gap: 6px; padding-left: 0; list-style: none; }
+.checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.checklist input { flex: none; width: 16px; height: 16px; margin: 4px 0 0; accent-color: var(--accent); }
+.checklist input:checked + span { color: var(--text-3); text-decoration: line-through; }
+.task-label { margin-right: 8px; color: var(--text-3); font: 12px var(--mono); }
 .kit { padding-top: 24px; border-top: 1px solid var(--line); }
 .kit-body { display: grid; gap: 12px; }
 .kit-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
@@ -403,6 +419,7 @@ textarea.field { resize: vertical; }
   .side-head { cursor: pointer; }
   .side-head .meta, .side-head .chev { display: block; }
   .playbook { grid-template-columns: 1fr; padding: 20px 16px 24px; }
+  .shared, .sprint { padding: 16px 16px 64px; }
   .foot { padding: 24px 16px; }
 }
 @media (max-width: 520px) {

@@ -8,7 +8,7 @@ import { json, utcDay } from './util.ts'
 
 export const TEXT_MAX = 8000
 const CANDIDATES_MAX = 20
-export const OUT_MAX = 1600
+export const OUT_MAX = 2000 // ten picks with reasons and a line to watch for each, plus gpt-oss's low-effort thinking
 export const MESSAGE_OUT = 800 // a short message, plus gpt-oss's low-effort thinking
 const MODELS_TRIED = 2
 // $ per million input and output tokens in Cloudflare's model catalog (checked 2026-12-27); 1,000 Neurons cost $0.011 (E19).

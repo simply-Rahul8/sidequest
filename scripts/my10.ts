@@ -94,6 +94,7 @@ if (cmd === 'prompt' && file) {
       q.one_liner,
       '',
       `- **Why you:** ${why}`,
+      ...(p?.tradeoff ? [`- **Watch out:** ${p.tradeoff}`] : []),
       `- **Price:** ${priceText(market, q.price[market]!)} · start for ${money('global', q.start_cost_usd)} · ${q.hours_min}+ hours a week`,
       `- **First step:** ${q.week_one[0]}`,
       `- **Full playbook:** ${REPO}/blob/main/quests/${q.field}/${q.id}.md`,

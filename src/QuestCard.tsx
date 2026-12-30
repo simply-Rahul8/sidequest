@@ -8,6 +8,8 @@ import { CopyButton, Icon } from './ui.tsx'
 import type { AiPick } from './check.ts'
 import { LaunchKit } from './LaunchKit.tsx'
 import { FirstMessage } from './FirstMessage.tsx'
+import { Checklist } from './Sprint.tsx'
+import { tasks, useProgress } from './plan.ts'
 import type { Me } from './account.tsx'
 
 export const REPO = 'https://github.com/simply-Rahul8/sidequest'
@@ -57,6 +59,7 @@ export function Summary({ m, n, region, text, ai }: Props) {
           <span className="q-ai">
             <span className="q-fit">{FIT[ai.fit]}</span>
             {ai.why.map(r => <span className="q-reason" key={r.quote}>{r.point}: <q><mark>{r.quote}</mark></q></span>)}
+            {ai.tradeoff && <span className="q-watch">Watch out: {ai.tradeoff}</span>}
           </span>
         )}
         {!ai?.why.length && found.length > 0 && (
@@ -88,6 +91,7 @@ function Playbook({ q, market, text, me, onMe }: { q: Quest; market: Market; tex
   const price = q.price[market]!
   const math = q.math?.[market]
   const sold = price.unit === 'month' || price.unit === 'year' ? 'Customers' : 'Sales a year'
+  const progress = useProgress(q.id)
   return (
     <div className="playbook">
       <div className="pb-main">
@@ -120,7 +124,7 @@ function Playbook({ q, market, text, me, onMe }: { q: Quest; market: Market; tex
 
         <section>
           <h3>Validate it this week</h3>
-          <ol>{q.validate.map(s => <li key={s}>{s}</li>)}</ol>
+          <Checklist tasks={tasks('validate', q.validate)} progress={progress} />
           <dl>
             <dt>Keep going if</dt><dd>{q.proceed_if.replace(/^keep going if\s+/i, '')}</dd>
             <dt>Stop if</dt><dd>{q.kill_criteria}</dd>
@@ -136,6 +140,7 @@ function Playbook({ q, market, text, me, onMe }: { q: Quest; market: Market; tex
         <section>
           <h3>Week one</h3>
           <ol className="days">{q.week_one.map((d, i) => <li key={d}><span>Day {i + 1}</span>{d}</li>)}</ol>
+          <p><a href={`#sprint=${q.id}`}>Turn this into a 30-day sprint</a></p>
         </section>
 
         <section>

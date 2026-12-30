@@ -104,7 +104,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const ai = keywordView ? null : made
   const canAi = !!me?.ai && (me.signedIn || me.signInEnabled)
   const refill = me?.signedIn ? new Date(me.refillsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '5:30 AM'
-  const estimate = Math.round(((Math.min(text.length, 8000) + 20 * 220 + 900) / 3 + 1200) / 100) * 100
+  const estimate = Math.round(((Math.min(text.length, 8000) + 20 * 220 + 900) / 3 + 1500) / 100) * 100
 
   // Every AI path re-ranks the same shortlist: the ten shown, then the next best, 20 at most.
   const shortlist = [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()].slice(0, 20)
