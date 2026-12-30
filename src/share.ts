@@ -64,7 +64,9 @@ export async function cardBlob(titles: string[], by: string, host: string): Prom
     const y = 222 + (i % 5) * 76
     c.font = `600 22px ${SANS}`
     c.fillStyle = '#1e5a50'
-    c.fillText(String(i + 1).padStart(2, '0'), x, y)
+    c.textAlign = 'right' // 1 to 10 in one tidy column
+    c.fillText(String(i + 1), x + 28, y)
+    c.textAlign = 'left'
     c.font = `400 22px ${SANS}`
     c.fillStyle = '#1f1b16'
     wrap(s => c.measureText(s).width, title, 470, 2).forEach((line, j) => c.fillText(line, x + 44, y + j * 29))

@@ -1,7 +1,7 @@
 // Your 10: settings and the text we read on one side, the quests on the other, re-ranked as either changes (U9, E13-E15, E71).
 // "Personalize with AI" re-ranks the shortlist on the free pool and adds reasons quoted from the profile.
 import { useMemo, useState } from 'react'
-import { guessLevel, guessRegion, kinds, pick, rank, reach, variants, type Buyer, type Chips, type Kind, type Match } from './match.ts'
+import { guessLevel, guessRegion, kinds, marks, pick, rank, reach, variants, type Buyer, type Chips, type Kind, type Match } from './match.ts'
 import { BUYER_TAGS, type Quest } from './quest.ts'
 import { BUYER_WORDS } from './synonyms.ts'
 import { IST, nonLatinShare } from './format.ts'
@@ -71,6 +71,8 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   // Every phrase a member can add, mapped to the term it stands for.
   const vocab = useMemo(() => new Map([...kind.keys()].flatMap(t => variants(t).map(v => [v, t] as const))), [kind])
   const seen = [...new Set([...ranked.flatMap(m => m.matched), ...off])]
+  // Chips show each term as the profile wrote it ("PF", not "provident fund"), like the marks in the excerpt.
+  const written = new Map(seen.map(t => [t, marks(text, [t]).find(r => r.hit)?.text ?? t]))
   function addTerm() {
     const t = vocab.get(draft.trim().toLowerCase())
     if (!t) return setMiss(draft.trim())
@@ -183,13 +185,13 @@ export function Results({ quests, profile, onReset, me, onMe }: {
                 <div className="read-as">
                   <p className="small">Turn off anything we read wrong, or add what's missing. The list re-ranks as you go.</p>
                   {(Object.keys(KIND) as Kind[]).map(k => {
-                    const ts = seen.filter(t => kind.get(t) === k).sort()
+                    const ts = seen.filter(t => kind.get(t) === k).sort((a, b) => written.get(a)!.localeCompare(written.get(b)!))
                     return ts.length > 0 && (
                       <div key={k}>
                         <p className="label">{KIND[k]}</p>
                         <div className="chips">
                           {ts.map(t => (
-                            <button key={t} type="button" className="chip" aria-pressed={!off.includes(t)} onClick={() => setOff(o => flip(o, t))}>{t}</button>
+                            <button key={t} type="button" className="chip" aria-pressed={!off.includes(t)} onClick={() => setOff(o => flip(o, t))}>{written.get(t)}</button>
                           ))}
                         </div>
                       </div>

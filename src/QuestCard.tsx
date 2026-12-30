@@ -45,7 +45,7 @@ export function Summary({ m, n, region, text, ai }: Props) {
   const found = asWritten(text, m.matched)
   return (
     <>
-      <span className="q-num">{String(n).padStart(2, '0')}</span>
+      <span className="q-num">{n}</span>
       <span className="q-head">
         <span className="q-title">{q.title}</span>
         <span className="q-pitch">{q.one_liner}</span>
