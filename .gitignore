@@ -8,3 +8,4 @@ public/catalog-msg.json
 linkcheck.md
 my10/
 *.log
+*.tsbuildinfo
