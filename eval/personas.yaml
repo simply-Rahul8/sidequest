@@ -4,7 +4,7 @@
 
 - id: ca-article-pune
   good: [gst-reconciliation-autopilot-for-ca-firms, bank-statement-to-tally-for-ca-firms]
-  ok: [payroll-compliance-desk-for-small-employers, compliance-calendar-desk-for-startups, itr-filing-help-for-salaried-people, payment-follow-up-desk-for-small-businesses]
+  ok: [payroll-compliance-desk-for-small-employers, compliance-calendar-desk-for-startups, itr-filing-help-for-salaried-people, payment-follow-up-desk-for-small-businesses, bookkeeping-for-us-online-sellers]
   text: |
     CA Inter qualified | Articled assistant | GST, audit and Tally
     Pune, Maharashtra, India
@@ -14,7 +14,7 @@
 
 - id: accounts-exec-msme
   good: [bank-statement-to-tally-for-ca-firms, gst-reconciliation-autopilot-for-ca-firms]
-  ok: [rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups, payment-follow-up-desk-for-small-businesses, itr-filing-help-for-salaried-people]
+  ok: [rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups, payment-follow-up-desk-for-small-businesses, itr-filing-help-for-salaried-people, bookkeeping-for-us-online-sellers]
   text: |
     Accounts Executive at a steel fabrication company | Tally | Bank reconciliation
     Hyderabad, Telangana, India
@@ -80,7 +80,7 @@
 
 - id: maths-teacher
   good: [weekly-practice-tests-for-private-schools, whatsapp-doubt-desk-for-coaching-centres]
-  ok: [ai-skills-cohort-in-your-language]
+  ok: [ai-skills-cohort-in-your-language, government-exam-quiz-community]
   text: |
     TGT Mathematics | CBSE | 9 years of teaching
     Visakhapatnam, Andhra Pradesh, India
@@ -126,7 +126,7 @@
 
 - id: saas-sdr
   good: [account-research-desk-for-b2b-founders]
-  ok: [lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses, overseas-buyer-lists-for-small-exporters]
+  ok: [lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses, overseas-buyer-lists-for-small-exporters, crm-setup-for-small-b2b-teams]
   text: |
     Sales Development Representative | B2B SaaS | Outbound
     Bengaluru, Karnataka, India
@@ -172,7 +172,7 @@
 
 - id: frontend-dev-a11y
   good: [accessibility-audits-for-online-stores]
-  ok: [automation-builds-for-small-businesses, support-answer-agent-for-saas-teams, one-day-websites-for-local-businesses]
+  ok: [automation-builds-for-small-businesses, support-answer-agent-for-saas-teams, one-day-websites-for-local-businesses, test-automation-for-small-product-teams]
   text: |
     Front-end Developer | React, Angular | Web accessibility (WCAG 2.2)
     Remote, India
@@ -198,7 +198,7 @@
     Skills: Zapier, Make.com, Airtable, Google Sheets, process improvement, project coordination
 
 - id: bcom-fresher
-  good: [catalog-desk-for-marketplace-sellers, google-profile-care-for-local-shops, exam-notes-and-flashcard-packs]
+  good: [catalog-desk-for-marketplace-sellers, google-profile-care-for-local-shops, exam-notes-and-flashcard-packs, billing-app-setup-for-kirana-shops]
   ok: [gst-reconciliation-autopilot-for-ca-firms, ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     B.Com final year student | Tally and GST course | Looking for my first job
@@ -218,7 +218,7 @@
     Skills: content creation, YouTube, teaching, public speaking, video editing
 
 - id: qa-engineer
-  good: [accessibility-audits-for-online-stores]
+  good: [accessibility-audits-for-online-stores, test-automation-for-small-product-teams]
   ok: [support-answer-agent-for-saas-teams]
   text: |
     QA Engineer | Manual and automation testing | Selenium, Java
