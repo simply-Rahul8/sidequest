@@ -61,7 +61,7 @@
 
 - id: real-estate-broker
   good: [rent-agreement-and-property-paperwork-desk, listing-reels-studio-for-property-brokers, lead-callback-voice-agent-for-developers]
-  ok: [google-profile-care-for-local-shops, rental-management-for-nri-landlords]
+  ok: [property-tax-and-mutation-paperwork-desk, google-profile-care-for-local-shops, rental-management-for-nri-landlords]
   text: |
     Real Estate Consultant | RERA registered agent | Residential sales
     Hyderabad, Telangana, India
@@ -125,7 +125,7 @@
     Skills: local SEO, Google My Business, social media marketing, content writing, Meta ads
 
 - id: saas-sdr
-  good: [account-research-desk-for-b2b-founders]
+  good: [cold-email-setup-and-deliverability-for-b2b-startups, account-research-desk-for-b2b-founders]
   ok: [lead-callback-voice-agent-for-developers, automation-builds-for-small-businesses, overseas-buyer-lists-for-small-exporters, crm-setup-for-small-b2b-teams]
   text: |
     Sales Development Representative | B2B SaaS | Outbound
