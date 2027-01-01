@@ -42,7 +42,7 @@
     Skills: patient coordination, appointment scheduling, customer service, MS Office, Kannada, Telugu
 
 - id: medical-coder
-  good: [ai-scribe-for-clinic-doctors]
+  good: [us-medical-billing-follow-up-for-small-practices, ai-scribe-for-clinic-doctors]
   ok: [whatsapp-front-desk-for-small-clinics, cashless-claims-desk-for-small-hospitals]
   text: |
     Medical Coder and Scribe | CPC certified | ICD-10, CPT, EMR
@@ -52,7 +52,7 @@
 
 - id: ip-advocate
   good: [trademark-watch-for-d2c-brands, contract-review-desk-for-startups]
-  ok: [consumer-complaint-filing-help, posh-compliance-desk-for-small-companies, recovery-notice-desk-for-small-businesses, compliance-calendar-desk-for-startups]
+  ok: [will-and-succession-paperwork-desk, consumer-complaint-filing-help, posh-compliance-desk-for-small-companies, recovery-notice-desk-for-small-businesses, compliance-calendar-desk-for-startups]
   text: |
     Advocate | Trademarks and IP | LLB
     New Delhi, India
@@ -153,7 +153,7 @@
 
 - id: restaurant-manager
   good: [review-reply-desk-for-restaurants, swiggy-and-zomato-listing-care-for-restaurants]
-  ok: [heritage-walks-and-food-tours-by-locals, google-profile-care-for-local-shops, homestay-cohosting-desk]
+  ok: [home-tiffin-subscriptions-for-offices-and-pgs, heritage-walks-and-food-tours-by-locals, google-profile-care-for-local-shops, homestay-cohosting-desk]
   text: |
     Restaurant Manager | Cafe chain | Guest experience
     Bengaluru, Karnataka, India
@@ -163,7 +163,7 @@
 
 - id: hotel-front-office-grad
   good: [ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, homestay-cohosting-desk]
-  ok: [heritage-walks-and-food-tours-by-locals, google-profile-care-for-local-shops, swiggy-and-zomato-listing-care-for-restaurants]
+  ok: [home-tiffin-subscriptions-for-offices-and-pgs, heritage-walks-and-food-tours-by-locals, google-profile-care-for-local-shops, swiggy-and-zomato-listing-care-for-restaurants]
   text: |
     Hotel Management Graduate | Front Office | Guest relations
     Goa, India
@@ -322,7 +322,7 @@
 
 - id: cloud-kitchen-owner
   good: [swiggy-and-zomato-listing-care-for-restaurants, review-reply-desk-for-restaurants]
-  ok: [product-photo-studio-for-online-sellers, google-profile-care-for-local-shops]
+  ok: [home-tiffin-subscriptions-for-offices-and-pgs, product-photo-studio-for-online-sellers, google-profile-care-for-local-shops]
   text: |
     Founder | Cloud kitchen | North Indian meals
     Gurugram, Haryana, India
