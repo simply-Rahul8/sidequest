@@ -90,7 +90,7 @@
 
 - id: us-it-recruiter
   good: [screening-desk-for-us-staffing-firms]
-  ok: [account-research-desk-for-b2b-founders, resume-and-linkedin-makeovers-for-students]
+  ok: [campus-hiring-drive-desk-for-smes, account-research-desk-for-b2b-founders, resume-and-linkedin-makeovers-for-students]
   text: |
     US IT Recruiter | W2, C2C | Dice and LinkedIn sourcing
     Hyderabad, Telangana, India
@@ -98,7 +98,7 @@
     Skills: sourcing, resume screening, boolean search, Dice, Monster, interview scheduling
 
 - id: hr-generalist
-  good: [screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers, hr-policies-and-onboarding-kit-for-startups]
+  good: [campus-hiring-drive-desk-for-smes, screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers, hr-policies-and-onboarding-kit-for-startups]
   ok: [corporate-health-check-up-booking-desk, ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     HR Executive | Talent acquisition and onboarding | IT services
@@ -162,7 +162,7 @@
     Skills: restaurant operations, guest relations, food and beverage, Zomato, Swiggy, team management
 
 - id: hotel-front-office-grad
-  good: [review-reply-desk-for-restaurants, homestay-cohosting-desk]
+  good: [ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, homestay-cohosting-desk]
   ok: [google-profile-care-for-local-shops, swiggy-and-zomato-listing-care-for-restaurants]
   text: |
     Hotel Management Graduate | Front Office | Guest relations
@@ -275,7 +275,7 @@
     Skills: production planning, lean manufacturing, 5S, quality documentation, Excel
 
 - id: civil-site-engineer
-  good: [boq-and-estimation-desk-for-small-builders, rfq-to-quote-desk-for-job-shops]
+  good: [site-progress-app-for-small-builders, boq-and-estimation-desk-for-small-builders, rfq-to-quote-desk-for-job-shops]
   ok: [lead-callback-voice-agent-for-developers, iso-9001-documentation-desk-for-small-manufacturers, listing-reels-studio-for-property-brokers, rental-management-for-nri-landlords]
   text: |
     Site Engineer | Residential construction | Estimation and billing
@@ -295,7 +295,7 @@
 
 - id: travel-agent-kochi
   good: [itinerary-desk-for-travel-agencies, homestay-cohosting-desk]
-  ok: [review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  ok: [ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
   text: |
     Travel Consultant | Holiday packages | Kerala and international tours
     Kochi, Kerala, India
