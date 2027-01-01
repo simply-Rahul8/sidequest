@@ -80,7 +80,7 @@
 
 - id: maths-teacher
   good: [weekly-practice-tests-for-private-schools, whatsapp-doubt-desk-for-coaching-centres]
-  ok: [ai-skills-cohort-in-your-language, government-exam-quiz-community]
+  ok: [college-admission-counselling-in-regional-languages, ai-skills-cohort-in-your-language, government-exam-quiz-community]
   text: |
     TGT Mathematics | CBSE | 9 years of teaching
     Visakhapatnam, Andhra Pradesh, India
@@ -99,7 +99,7 @@
 
 - id: hr-generalist
   good: [posh-compliance-desk-for-small-companies, campus-hiring-drive-desk-for-smes, screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers, hr-policies-and-onboarding-kit-for-startups]
-  ok: [corporate-health-check-up-booking-desk, ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
+  ok: [full-and-final-settlement-desk-for-small-employers, training-calendar-and-lms-setup-for-small-companies, corporate-health-check-up-booking-desk, ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     HR Executive | Talent acquisition and onboarding | IT services
     Chennai, Tamil Nadu, India
@@ -117,7 +117,7 @@
 
 - id: local-digital-marketer
   good: [regional-language-social-media-for-local-businesses, google-profile-care-for-local-shops, review-reply-desk-for-restaurants]
-  ok: [listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, ad-creative-testing-studio-for-d2c-brands, one-day-websites-for-local-businesses]
+  ok: [technical-seo-and-site-speed-audits, listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, ad-creative-testing-studio-for-d2c-brands, one-day-websites-for-local-businesses]
   text: |
     Digital Marketing Executive | SEO, Google My Business, Instagram
     Coimbatore, Tamil Nadu, India
@@ -228,7 +228,7 @@
 
 - id: us-content-marketer
   good: [podcast-clip-studio, linkedin-ghostwriting-for-founders]
-  ok: [account-research-desk-for-b2b-founders, review-reply-desk-for-restaurants]
+  ok: [technical-seo-and-site-speed-audits, account-research-desk-for-b2b-founders, review-reply-desk-for-restaurants]
   text: |
     Content Marketing Manager | B2B podcasts and LinkedIn content
     Austin, Texas, United States
