@@ -52,7 +52,7 @@
 
 - id: ip-advocate
   good: [trademark-watch-for-d2c-brands, contract-review-desk-for-startups]
-  ok: [compliance-calendar-desk-for-startups]
+  ok: [posh-compliance-desk-for-small-companies, recovery-notice-desk-for-small-businesses, compliance-calendar-desk-for-startups]
   text: |
     Advocate | Trademarks and IP | LLB
     New Delhi, India
@@ -60,7 +60,7 @@
     Skills: trademark law, trademark search, legal drafting, IP law, legal research
 
 - id: real-estate-broker
-  good: [listing-reels-studio-for-property-brokers, lead-callback-voice-agent-for-developers]
+  good: [rent-agreement-and-property-paperwork-desk, listing-reels-studio-for-property-brokers, lead-callback-voice-agent-for-developers]
   ok: [google-profile-care-for-local-shops, rental-management-for-nri-landlords]
   text: |
     Real Estate Consultant | RERA registered agent | Residential sales
@@ -98,7 +98,7 @@
     Skills: sourcing, resume screening, boolean search, Dice, Monster, interview scheduling
 
 - id: hr-generalist
-  good: [campus-hiring-drive-desk-for-smes, screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers, hr-policies-and-onboarding-kit-for-startups]
+  good: [posh-compliance-desk-for-small-companies, campus-hiring-drive-desk-for-smes, screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers, hr-policies-and-onboarding-kit-for-startups]
   ok: [corporate-health-check-up-booking-desk, ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     HR Executive | Talent acquisition and onboarding | IT services
@@ -143,7 +143,7 @@
     Skills: catalog management, Amazon Seller Central, Flipkart, Meesho, Excel, product listing
 
 - id: estimation-engineer
-  good: [rfq-to-quote-desk-for-job-shops]
+  good: [cad-drafting-desk-for-fabricators, rfq-to-quote-desk-for-job-shops]
   ok: [boq-and-estimation-desk-for-small-builders]
   text: |
     Estimation Engineer | Sheet metal and fabrication | AutoCAD
@@ -266,7 +266,7 @@
 
 - id: production-engineer-pune
   good: [maintenance-log-app-for-small-factories, iso-9001-documentation-desk-for-small-manufacturers]
-  ok: [rfq-to-quote-desk-for-job-shops, automation-builds-for-small-businesses]
+  ok: [power-bill-savings-desk-for-small-factories, rfq-to-quote-desk-for-job-shops, automation-builds-for-small-businesses]
   text: |
     Production Engineer | Automotive components | Shop floor
     Chakan, Maharashtra, India
