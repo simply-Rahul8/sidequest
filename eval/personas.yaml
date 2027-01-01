@@ -14,7 +14,7 @@
 
 - id: accounts-exec-msme
   good: [monthly-mis-and-cash-flow-reports, bank-statement-to-tally-for-ca-firms, gst-reconciliation-autopilot-for-ca-firms]
-  ok: [gst-notice-reply-desk, rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups, payment-follow-up-desk-for-small-businesses, itr-filing-help-for-salaried-people, bookkeeping-for-us-online-sellers]
+  ok: [donation-receipts-and-80g-app-for-small-ngos, gst-notice-reply-desk, rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups, payment-follow-up-desk-for-small-businesses, itr-filing-help-for-salaried-people, bookkeeping-for-us-online-sellers]
   text: |
     Accounts Executive at a steel fabrication company | Tally | Bank reconciliation
     Hyderabad, Telangana, India
@@ -135,7 +135,7 @@
 
 - id: catalog-executive
   good: [catalog-desk-for-marketplace-sellers]
-  ok: [etsy-shop-setup-for-indian-artisans, shipment-delay-desk-for-d2c-brands, google-profile-care-for-local-shops, cod-order-confirmation-desk, product-photo-studio-for-online-sellers]
+  ok: [amazon-ads-management-for-us-sellers, etsy-shop-setup-for-indian-artisans, shipment-delay-desk-for-d2c-brands, google-profile-care-for-local-shops, cod-order-confirmation-desk, product-photo-studio-for-online-sellers]
   text: |
     E-commerce Catalog Executive | Amazon Seller Central, Flipkart Seller Hub
     Jaipur, Rajasthan, India
@@ -276,7 +276,7 @@
 
 - id: civil-site-engineer
   good: [site-progress-app-for-small-builders, boq-and-estimation-desk-for-small-builders, rfq-to-quote-desk-for-job-shops]
-  ok: [lead-callback-voice-agent-for-developers, iso-9001-documentation-desk-for-small-manufacturers, listing-reels-studio-for-property-brokers, rental-management-for-nri-landlords]
+  ok: [labour-attendance-and-wage-app-for-contractors, lead-callback-voice-agent-for-developers, iso-9001-documentation-desk-for-small-manufacturers, listing-reels-studio-for-property-brokers, rental-management-for-nri-landlords]
   text: |
     Site Engineer | Residential construction | Estimation and billing
     Vijayawada, Andhra Pradesh, India
