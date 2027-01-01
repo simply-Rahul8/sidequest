@@ -81,8 +81,8 @@ learn_first: The income tax e-filing portal, ITR-1 and ITR-2, reading Form 16, t
 hours_min: 5
 start_while_employed: true
 fit:
-  roles: [tax assistant, accounts executive, ca article, b.com graduate, fresher, accountant]
-  industries: [accounting, taxation, chartered accountancy]
+  roles: [tax assistant, accounts executive, ca article, b.com graduate, fresher, accountant, relationship manager]
+  industries: [accounting, taxation, chartered accountancy, banking]
   skills: [income tax, itr filing, form 16, ais, form 26as, tds]
   synonyms: [itr, income tax return, tax filing, e-filing]
   strong_if:

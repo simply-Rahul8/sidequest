@@ -78,7 +78,7 @@ hours_min: 6
 start_while_employed: true
 fit:
   roles: [fresher, student, retail sales executive, billing executive, field sales executive, store executive]
-  industries: [retail, fmcg distribution, kirana, wholesale]
+  industries: [retail stores, fmcg distribution, kirana, wholesale]
   skills: [vyapar, mybillbook, khatabook, gst invoicing, inventory management, tally]
   synonyms: [billing software, point of sale, kirana store, stock management, udhaar]
   strong_if:

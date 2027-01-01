@@ -18,13 +18,13 @@ What we store is listed in [PRIVACY.md](PRIVACY.md); how to add a quest is in [C
 
 ## How well it matches
 
-Scored with `npm run eval` on synthetic profiles in `eval/` (none of them real people): 25 that the matcher is tuned on, and 8 held out that nothing is tuned on. A liked quest is one a careful reviewer would call a good or reasonable pick. A [round with real testers](eval/TESTERS.md) comes before launch and will replace these numbers.
+Scored with `npm run eval` on synthetic profiles in `eval/` (none of them real people): 35 that the matcher is tuned on, and 8 held out that nothing is tuned on. A liked quest is one a careful reviewer would call a good or reasonable pick. A [round with real testers](eval/TESTERS.md) comes before launch and will replace these numbers.
 
 | Ranking | Good quest in the top 3 | Liked quests in the top 10 | Seconds a run (median, p95) | Cost a run |
 |---|---|---|---|---|
-| Keyword matching, tuned set | 24 of 25 | 0.93 | instant | free, in your browser |
+| Keyword matching, tuned set | 34 of 35 | 0.86 | instant | free, in your browser |
 | Keyword matching, held-out set | 7 of 8 | 0.57 | instant | free, in your browser |
-| Free AI (gpt-oss-20b), tuned set | 25 of 25 | 0.88 | 5.6, 8.6 | about 65 of Cloudflare's free 10,000 Neurons a day |
+| Free AI (gpt-oss-20b), first 25 of the tuned set | 25 of 25 | 0.88 | 5.6, 8.6 | about 65 of Cloudflare's free 10,000 Neurons a day |
 | Free AI (gpt-oss-20b), held-out set | 7 of 8 | 0.58 | 5.5, 12.0 | about 65 Neurons |
 | Your own key | not scored yet | | | |
 

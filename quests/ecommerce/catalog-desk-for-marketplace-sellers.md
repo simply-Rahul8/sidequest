@@ -83,7 +83,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [ecommerce executive, catalog executive, catalog associate, marketplace manager, data entry operator, content writer, amazon seller, digital marketing executive]
-  industries: [ecommerce, retail, d2c, fashion, consumer goods, wholesale]
+  industries: [ecommerce, d2c, fashion, consumer goods, wholesale]
   skills: [catalog management, product listing, amazon seller central, flipkart seller hub, excel, copywriting, seo, photo editing]
   synonyms: [cataloguing, listing, sku, meesho, asin]
   strong_if:

@@ -83,7 +83,7 @@ learn_first: Building a prospect list in an enrichment tool and writing short, s
 hours_min: 10
 start_while_employed: true
 fit:
-  roles: [sales development representative, business development representative, inside sales, account executive, growth marketer, market research analyst, founder, lead generation specialist]
+  roles: [sales development representative, business development representative, inside sales, account executive, growth marketer, market research analyst, data analyst, founder, lead generation specialist]
   industries: [saas, b2b, startups, it services]
   skills: [lead generation, prospecting, cold email, linkedin sales navigator, crm, apollo, clay, market research]
   synonyms: [sdr, bdr, outbound, gtm, sales ops]

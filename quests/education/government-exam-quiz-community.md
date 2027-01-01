@@ -77,7 +77,7 @@ hours_min: 6
 start_while_employed: true
 fit:
   roles: [teacher, tutor, fresher, content writer, subject matter expert, quiz creator]
-  industries: [education, test preparation, coaching, edtech]
+  industries: [e-learning, test preparation, coaching, edtech]
   skills: [quantitative aptitude, general awareness, quiz writing, question paper setting, telegram, current affairs]
   synonyms: [staff selection commission, railway recruitment board, railway exams, government exams, mock tests, competitive exams]
   strong_if:

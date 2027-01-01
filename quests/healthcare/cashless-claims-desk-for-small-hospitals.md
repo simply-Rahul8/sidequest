@@ -83,7 +83,7 @@ learn_first: Cashless and reimbursement claim steps, what insurers and TPAs ask 
 hours_min: 15
 start_while_employed: false
 fit:
-  roles: [tpa executive, insurance executive, medical billing executive, hospital front office executive, hospital administrator]
+  roles: [tpa executive, insurance executive, medical billing executive, nurse, hospital front office executive, hospital administrator]
   industries: [hospitals, hospital administration, health insurance, third party administration]
   skills: [cashless claims, pre-authorisation, tpa coordination, medical billing, medical terminology]
   synonyms: [tpa, cashless, health insurance claims, claim settlement, ayushman bharat, pmjay]

@@ -76,8 +76,8 @@ learn_first: Setting up and verifying a Google Business Profile and a WhatsApp B
 hours_min: 6
 start_while_employed: true
 fit:
-  roles: [digital marketing executive, seo executive, student, sales executive, field sales representative, shop owner, social media executive, freelancer]
-  industries: [retail, small business, local services, digital marketing, fmcg distribution]
+  roles: [digital marketing executive, seo executive, student, sales executive, field sales representative, shop owner, store executive, social media executive, freelancer]
+  industries: [retail stores, small business, local services, digital marketing, fmcg distribution]
   skills: [google business profile, google maps, local seo, whatsapp business, photography, social media, customer service]
   synonyms: [gmb, google my business, local listing, kirana, msme]
   strong_if:

@@ -234,3 +234,97 @@
     Austin, Texas, United States
     Experience: Content Marketing Manager at a B2B software company (2022 - present): produce our weekly interview podcast, repurpose episodes into clips and LinkedIn posts, run the newsletter. Content Writer (2019 - 2022).
     Skills: content strategy, podcast production, copywriting, LinkedIn, SEO, video editing
+
+# Added 2027-01-01: common LinkedIn backgrounds the first 25 missed, for tuning recall on new profiles.
+
+- id: bpo-voice-support
+  good: [cod-order-confirmation-desk, screening-desk-for-us-staffing-firms]
+  ok: [review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
+  text: |
+    Customer Support Associate | International voice process | US clients
+    Hyderabad, Telangana, India
+    Experience: Customer Support Associate at a BPO (2022 - present): handle inbound calls for a US telecom client, resolve billing queries, follow up on escalations, log tickets in Zendesk and meet call quality targets.
+    Skills: customer service, communication, Zendesk, English, call handling
+
+- id: data-analyst-bengaluru
+  good: [automation-builds-for-small-businesses, account-research-desk-for-b2b-founders]
+  ok: [mandi-price-alerts-for-fpos, bookkeeping-for-us-online-sellers, catalog-desk-for-marketplace-sellers, crm-setup-for-small-b2b-teams]
+  text: |
+    Data Analyst | SQL, Power BI, Python
+    Bengaluru, Karnataka, India
+    Experience: Data Analyst at a consumer lending startup (2021 - present): build Power BI dashboards for the sales team, write SQL for weekly reports, clean data in Python and automate Excel reports.
+    Skills: SQL, Power BI, Python, Excel, data cleaning
+
+- id: bank-relationship-manager
+  good: [itr-filing-help-for-salaried-people, payment-follow-up-desk-for-small-businesses]
+  ok: [crm-setup-for-small-b2b-teams, gst-reconciliation-autopilot-for-ca-firms, bookkeeping-for-us-online-sellers]
+  text: |
+    Relationship Manager | Retail banking | Current accounts and loans
+    Pune, Maharashtra, India
+    Experience: Relationship Manager at a private sector bank (2020 - present): manage 300 current-account customers, cross-sell business loans and insurance, help customers with KYC and income documents, and meet monthly sales targets.
+    Skills: relationship management, banking, sales, KYC, customer service
+
+- id: production-engineer-pune
+  good: [maintenance-log-app-for-small-factories, iso-9001-documentation-desk-for-small-manufacturers]
+  ok: [rfq-to-quote-desk-for-job-shops, automation-builds-for-small-businesses]
+  text: |
+    Production Engineer | Automotive components | Shop floor
+    Chakan, Maharashtra, India
+    Experience: Production Engineer at an auto components plant (2019 - present): plan daily production, track machine breakdowns and downtime, run 5S and kaizen, and prepare documents for customer and IATF audits.
+    Education: B.E. Mechanical
+    Skills: production planning, lean manufacturing, 5S, quality documentation, Excel
+
+- id: civil-site-engineer
+  good: [rfq-to-quote-desk-for-job-shops]
+  ok: [lead-callback-voice-agent-for-developers, iso-9001-documentation-desk-for-small-manufacturers, listing-reels-studio-for-property-brokers, rental-management-for-nri-landlords]
+  text: |
+    Site Engineer | Residential construction | Estimation and billing
+    Vijayawada, Andhra Pradesh, India
+    Experience: Site Engineer at a residential construction company (2021 - present): supervise apartment projects, prepare BOQs and estimates, check contractor bills, and update the client on progress every week.
+    Education: B.Tech Civil
+    Skills: AutoCAD, estimation, quantity surveying, site supervision, Excel
+
+- id: staff-nurse-chennai
+  good: [patient-education-videos-for-clinics, whatsapp-front-desk-for-small-clinics]
+  ok: [cashless-claims-desk-for-small-hospitals, ai-scribe-for-clinic-doctors]
+  text: |
+    Staff Nurse | B.Sc Nursing | Multi-speciality hospital
+    Chennai, Tamil Nadu, India
+    Experience: Staff Nurse at a multi-speciality hospital (2020 - present): care for patients in the surgical ward, explain discharge instructions and medicines to patients and families, and keep nursing records.
+    Skills: patient care, nursing, patient education, Tamil, English
+
+- id: travel-agent-kochi
+  good: [itinerary-desk-for-travel-agencies, homestay-cohosting-desk]
+  ok: [review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  text: |
+    Travel Consultant | Holiday packages | Kerala and international tours
+    Kochi, Kerala, India
+    Experience: Travel Consultant at a travel agency (2018 - present): plan holiday packages, book hotels, flights and cabs, answer customer enquiries on WhatsApp, and handle visa paperwork for international tours.
+    Skills: tour planning, ticketing, customer service, WhatsApp, Amadeus
+
+- id: retail-store-manager
+  good: [google-profile-care-for-local-shops, billing-app-setup-for-kirana-shops]
+  ok: [catalog-desk-for-marketplace-sellers, product-photo-studio-for-online-sellers, cod-order-confirmation-desk]
+  text: |
+    Store Manager | Apparel retail | Sales and inventory
+    Lucknow, Uttar Pradesh, India
+    Experience: Store Manager at an apparel store (2019 - present): run a team of 8, manage stock and billing on the POS, plan festive-season offers, and handle walk-in customers and returns.
+    Skills: retail operations, inventory management, visual merchandising, team management, billing
+
+- id: mba-marketing-fresher
+  good: [account-research-desk-for-b2b-founders, linkedin-ghostwriting-for-founders]
+  ok: [ad-creative-testing-studio-for-d2c-brands, resume-and-linkedin-makeovers-for-students, google-profile-care-for-local-shops, crm-setup-for-small-b2b-teams]
+  text: |
+    MBA (Marketing), 2026 | Market research and social media
+    Indore, Madhya Pradesh, India
+    Internships: Marketing Intern at a B2B software company (3 months): researched target companies, wrote LinkedIn posts and email campaigns. Social Media Intern at a local brand (2 months).
+    Skills: market research, social media marketing, content writing, Canva, Excel
+
+- id: cloud-kitchen-owner
+  good: [swiggy-and-zomato-listing-care-for-restaurants, review-reply-desk-for-restaurants]
+  ok: [product-photo-studio-for-online-sellers, google-profile-care-for-local-shops]
+  text: |
+    Founder | Cloud kitchen | North Indian meals
+    Gurugram, Haryana, India
+    Experience: Founder of a cloud kitchen (2023 - present): run a delivery-only kitchen on Swiggy and Zomato, plan the menu, manage two cooks, reply to customer reviews, and run platform offers.
+    Skills: kitchen operations, menu planning, food delivery platforms, customer service

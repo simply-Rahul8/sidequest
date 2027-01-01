@@ -86,7 +86,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [customer support executive, telecaller, ecommerce executive, operations executive, order processing executive, customer care executive]
-  industries: [ecommerce, d2c, retail, logistics, customer support, call centres]
+  industries: [ecommerce, d2c, logistics, customer support, call centres]
   skills: [order processing, shopify, woocommerce, whatsapp business, telecalling, customer service, hindi, excel]
   synonyms: [cod, cash on delivery, rto, return to origin, ndr, order confirmation]
   strong_if:

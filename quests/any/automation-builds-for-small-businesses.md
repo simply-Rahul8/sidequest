@@ -83,9 +83,9 @@ learn_first: Building a real n8n or Make workflow with error handling, then pric
 hours_min: 10
 start_while_employed: true
 fit:
-  roles: [automation developer, ai developer, software developer, no-code developer, operations executive, business analyst, virtual assistant, student]
+  roles: [automation developer, ai developer, software developer, no-code developer, operations executive, business analyst, data analyst, virtual assistant, student]
   industries: [software, it services, agencies, professional services, startups]
-  skills: [n8n, make.com, zapier, python, javascript, apis, webhooks, airtable, google sheets, prompt engineering]
+  skills: [n8n, make.com, zapier, python, javascript, apis, webhooks, airtable, google sheets, power bi, prompt engineering]
   synonyms: [workflow automation, no-code, low-code, power automate, ai agents]
   strong_if:
     - You have built at least one working automation that someone else relies on

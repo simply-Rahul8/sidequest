@@ -84,7 +84,7 @@ hours_min: 10
 start_while_employed: true
 fit:
   roles: [teacher, tutor, faculty, subject matter expert, academic coordinator, content developer, b.sc graduate]
-  industries: [education, coaching, edtech, test preparation, schools]
+  industries: [education management, coaching, edtech, test preparation, schools]
   skills: [physics, chemistry, mathematics, biology, doubt solving, teaching, whatsapp business]
   synonyms: [jee, neet, cbse, sme, tuition, coaching centre]
   strong_if:

@@ -84,7 +84,7 @@ hours_min: 6
 start_while_employed: true
 fit:
   roles: [student, fresher, hr executive, recruiter, talent acquisition executive, content writer, placement coordinator, career counsellor]
-  industries: [education, recruitment, staffing, edtech, career services]
+  industries: [higher education, recruitment, staffing, edtech, career services]
   skills: [resume writing, linkedin, editing, english, interviewing, ats, recruitment]
   synonyms: [cv, resume, fresher, placement, campus placement, job search]
   strong_if:

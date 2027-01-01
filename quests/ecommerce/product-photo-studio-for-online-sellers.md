@@ -86,7 +86,7 @@ hours_min: 6
 start_while_employed: true
 fit:
   roles: [photographer, fresher, graphic designer, catalog executive, ecommerce executive, photo editor]
-  industries: [ecommerce, photography, fashion, jewellery, home decor, retail]
+  industries: [ecommerce, photography, fashion, jewellery, home decor]
   skills: [product photography, photoshop, lightroom, canva, photo editing, background removal]
   synonyms: [product photos, catalog shoot, white background, ecommerce photography, meesho]
   strong_if:

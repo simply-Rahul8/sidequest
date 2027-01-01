@@ -80,9 +80,9 @@ learn_first: Shooting and editing short talking-head videos on a phone, writing 
 hours_min: 8
 start_while_employed: true
 fit:
-  roles: [video editor, videographer, content creator, medical content writer, social media executive, fresher]
+  roles: [video editor, videographer, content creator, medical content writer, social media executive, nurse, fresher]
   industries: [digital media, video production, healthcare marketing, advertising]
-  skills: [video editing, premiere pro, capcut, scriptwriting, subtitles, translation]
+  skills: [patient education, video editing, premiere pro, capcut, scriptwriting, subtitles, translation]
   synonyms: [patient education, doctor videos, health content, medical reels]
   strong_if:
     - You edit videos and can explain things in your region's language

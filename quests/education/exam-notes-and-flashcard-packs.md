@@ -83,7 +83,7 @@ hours_min: 5
 start_while_employed: true
 fit:
   roles: [student, graduate, fresher, tutor, teaching assistant, content writer]
-  industries: [education, edtech, coaching, publishing]
+  industries: [higher education, e-learning, edtech, coaching, publishing]
   skills: [note taking, summarising, flashcards, anki, quizlet, canva, google docs]
   synonyms: [study notes, revision notes, semester exams, question bank, past papers]
   strong_if:

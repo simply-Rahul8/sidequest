@@ -77,7 +77,7 @@ learn_first: Setting up the WhatsApp Business API with approved message template
 hours_min: 8
 start_while_employed: true
 fit:
-  roles: [clinic manager, front office executive, receptionist, healthcare administrator, hospital administrator, patient coordinator, medical representative, chatbot developer, automation developer]
+  roles: [clinic manager, front office executive, receptionist, healthcare administrator, hospital administrator, patient coordinator, nurse, medical representative, chatbot developer, automation developer]
   industries: [healthcare, hospitals, clinics, dermatology, dental, pharma, medical devices]
   skills: [whatsapp business api, chatbot, appointment scheduling, patient coordination, crm, n8n, make.com, customer support]
   synonyms: [front desk, opd, patient engagement, wati, aisensy, interakt]

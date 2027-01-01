@@ -83,8 +83,8 @@ learn_first: Reading a debtors ageing report in Tally or Zoho Books, polite coll
 hours_min: 10
 start_while_employed: true
 fit:
-  roles: [credit controller, accounts receivable executive, collection executive, accounts executive, billing executive]
-  industries: [trading, distribution, wholesale, manufacturing, accounting]
+  roles: [credit controller, accounts receivable executive, collection executive, accounts executive, billing executive, relationship manager]
+  industries: [trading, distribution, wholesale, manufacturing, accounting, banking, nbfc]
   skills: [debtors ageing, collections, payment follow-up, tally, zoho books, reconciliation]
   synonyms: [receivables, outstanding payments, overdue invoices, credit control]
   strong_if:
