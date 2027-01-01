@@ -34,7 +34,7 @@
 
 - id: hospital-front-office
   good: [whatsapp-front-desk-for-small-clinics, cashless-claims-desk-for-small-hospitals]
-  ok: [corporate-health-check-up-booking-desk, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  ok: [admin-setup-for-independent-counsellors, corporate-health-check-up-booking-desk, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
   text: |
     Front Office Executive | Patient coordination | Hospital administration
     Bengaluru, Karnataka, India
@@ -107,7 +107,7 @@
     Skills: talent acquisition, HR operations, onboarding, Naukri, LinkedIn Recruiter
 
 - id: video-editor
-  good: [podcast-clip-studio, listing-reels-studio-for-property-brokers]
+  good: [youtube-channel-management-for-creators-and-coaches, podcast-clip-studio, listing-reels-studio-for-property-brokers]
   ok: [regional-language-social-media-for-local-businesses, ad-creative-testing-studio-for-d2c-brands, patient-education-videos-for-clinics]
   text: |
     Video Editor | YouTube, Shorts and Reels | Premiere Pro, After Effects
@@ -135,7 +135,7 @@
 
 - id: catalog-executive
   good: [catalog-desk-for-marketplace-sellers]
-  ok: [shipment-delay-desk-for-d2c-brands, google-profile-care-for-local-shops, cod-order-confirmation-desk, product-photo-studio-for-online-sellers]
+  ok: [etsy-shop-setup-for-indian-artisans, shipment-delay-desk-for-d2c-brands, google-profile-care-for-local-shops, cod-order-confirmation-desk, product-photo-studio-for-online-sellers]
   text: |
     E-commerce Catalog Executive | Amazon Seller Central, Flipkart Seller Hub
     Jaipur, Rajasthan, India
@@ -153,7 +153,7 @@
 
 - id: restaurant-manager
   good: [review-reply-desk-for-restaurants, swiggy-and-zomato-listing-care-for-restaurants]
-  ok: [google-profile-care-for-local-shops, homestay-cohosting-desk]
+  ok: [heritage-walks-and-food-tours-by-locals, google-profile-care-for-local-shops, homestay-cohosting-desk]
   text: |
     Restaurant Manager | Cafe chain | Guest experience
     Bengaluru, Karnataka, India
@@ -163,7 +163,7 @@
 
 - id: hotel-front-office-grad
   good: [ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, homestay-cohosting-desk]
-  ok: [google-profile-care-for-local-shops, swiggy-and-zomato-listing-care-for-restaurants]
+  ok: [heritage-walks-and-food-tours-by-locals, google-profile-care-for-local-shops, swiggy-and-zomato-listing-care-for-restaurants]
   text: |
     Hotel Management Graduate | Front Office | Guest relations
     Goa, India
@@ -209,7 +209,7 @@
 
 - id: telugu-tech-youtuber
   good: [ai-skills-cohort-in-your-language]
-  ok: [regional-language-social-media-for-local-businesses, podcast-clip-studio, patient-education-videos-for-clinics]
+  ok: [youtube-channel-management-for-creators-and-coaches, regional-language-social-media-for-local-businesses, podcast-clip-studio, patient-education-videos-for-clinics]
   text: |
     Telugu YouTuber | Tech explainers | 80K subscribers
     Warangal, Telangana, India
@@ -295,7 +295,7 @@
 
 - id: travel-agent-kochi
   good: [itinerary-desk-for-travel-agencies, homestay-cohosting-desk]
-  ok: [ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  ok: [heritage-walks-and-food-tours-by-locals, ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
   text: |
     Travel Consultant | Holiday packages | Kerala and international tours
     Kochi, Kerala, India
