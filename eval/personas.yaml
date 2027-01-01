@@ -34,7 +34,7 @@
 
 - id: hospital-front-office
   good: [whatsapp-front-desk-for-small-clinics, cashless-claims-desk-for-small-hospitals]
-  ok: [admin-setup-for-independent-counsellors, corporate-health-check-up-booking-desk, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  ok: [pg-and-co-living-management-desk, admin-setup-for-independent-counsellors, corporate-health-check-up-booking-desk, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
   text: |
     Front Office Executive | Patient coordination | Hospital administration
     Bengaluru, Karnataka, India
@@ -275,7 +275,7 @@
     Skills: production planning, lean manufacturing, 5S, quality documentation, Excel
 
 - id: civil-site-engineer
-  good: [site-progress-app-for-small-builders, boq-and-estimation-desk-for-small-builders, rfq-to-quote-desk-for-job-shops]
+  good: [snag-inspections-for-new-flat-buyers, site-progress-app-for-small-builders, boq-and-estimation-desk-for-small-builders, rfq-to-quote-desk-for-job-shops]
   ok: [labour-attendance-and-wage-app-for-contractors, lead-callback-voice-agent-for-developers, iso-9001-documentation-desk-for-small-manufacturers, listing-reels-studio-for-property-brokers, rental-management-for-nri-landlords]
   text: |
     Site Engineer | Residential construction | Estimation and billing
