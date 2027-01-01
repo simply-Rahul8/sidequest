@@ -3,8 +3,8 @@
 # level is left out so the eval also tests the level guess; add it only when a profile states it.
 
 - id: ca-article-pune
-  good: [gst-reconciliation-autopilot-for-ca-firms, bank-statement-to-tally-for-ca-firms]
-  ok: [payroll-compliance-desk-for-small-employers, compliance-calendar-desk-for-startups, itr-filing-help-for-salaried-people, payment-follow-up-desk-for-small-businesses, bookkeeping-for-us-online-sellers]
+  good: [gst-notice-reply-desk, gst-reconciliation-autopilot-for-ca-firms, bank-statement-to-tally-for-ca-firms]
+  ok: [monthly-mis-and-cash-flow-reports, payroll-compliance-desk-for-small-employers, compliance-calendar-desk-for-startups, itr-filing-help-for-salaried-people, payment-follow-up-desk-for-small-businesses, bookkeeping-for-us-online-sellers]
   text: |
     CA Inter qualified | Articled assistant | GST, audit and Tally
     Pune, Maharashtra, India
@@ -13,8 +13,8 @@
     Skills: GST, Tally Prime, Excel, income tax, audit, bookkeeping
 
 - id: accounts-exec-msme
-  good: [bank-statement-to-tally-for-ca-firms, gst-reconciliation-autopilot-for-ca-firms]
-  ok: [rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups, payment-follow-up-desk-for-small-businesses, itr-filing-help-for-salaried-people, bookkeeping-for-us-online-sellers]
+  good: [monthly-mis-and-cash-flow-reports, bank-statement-to-tally-for-ca-firms, gst-reconciliation-autopilot-for-ca-firms]
+  ok: [gst-notice-reply-desk, rfq-to-quote-desk-for-job-shops, compliance-calendar-desk-for-startups, payment-follow-up-desk-for-small-businesses, itr-filing-help-for-salaried-people, bookkeeping-for-us-online-sellers]
   text: |
     Accounts Executive at a steel fabrication company | Tally | Bank reconciliation
     Hyderabad, Telangana, India
@@ -34,7 +34,7 @@
 
 - id: hospital-front-office
   good: [whatsapp-front-desk-for-small-clinics, cashless-claims-desk-for-small-hospitals]
-  ok: [review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  ok: [corporate-health-check-up-booking-desk, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
   text: |
     Front Office Executive | Patient coordination | Hospital administration
     Bengaluru, Karnataka, India
@@ -99,7 +99,7 @@
 
 - id: hr-generalist
   good: [screening-desk-for-us-staffing-firms, payroll-compliance-desk-for-small-employers, hr-policies-and-onboarding-kit-for-startups]
-  ok: [ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
+  ok: [corporate-health-check-up-booking-desk, ai-skills-cohort-in-your-language, resume-and-linkedin-makeovers-for-students]
   text: |
     HR Executive | Talent acquisition and onboarding | IT services
     Chennai, Tamil Nadu, India
@@ -135,7 +135,7 @@
 
 - id: catalog-executive
   good: [catalog-desk-for-marketplace-sellers]
-  ok: [google-profile-care-for-local-shops, cod-order-confirmation-desk, product-photo-studio-for-online-sellers]
+  ok: [shipment-delay-desk-for-d2c-brands, google-profile-care-for-local-shops, cod-order-confirmation-desk, product-photo-studio-for-online-sellers]
   text: |
     E-commerce Catalog Executive | Amazon Seller Central, Flipkart Seller Hub
     Jaipur, Rajasthan, India
@@ -172,7 +172,7 @@
 
 - id: frontend-dev-a11y
   good: [accessibility-audits-for-online-stores]
-  ok: [automation-builds-for-small-businesses, support-answer-agent-for-saas-teams, one-day-websites-for-local-businesses, test-automation-for-small-product-teams]
+  ok: [website-care-and-security-updates, automation-builds-for-small-businesses, support-answer-agent-for-saas-teams, one-day-websites-for-local-businesses, test-automation-for-small-product-teams]
   text: |
     Front-end Developer | React, Angular | Web accessibility (WCAG 2.2)
     Remote, India
@@ -239,7 +239,7 @@
 
 - id: bpo-voice-support
   good: [outbound-calling-desk-for-b2b-smes, cod-order-confirmation-desk, screening-desk-for-us-staffing-firms]
-  ok: [review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
+  ok: [shipment-delay-desk-for-d2c-brands, review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
   text: |
     Customer Support Associate | International voice process | US clients
     Hyderabad, Telangana, India

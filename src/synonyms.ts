@@ -230,6 +230,7 @@ export const SYNONYMS: string[][] = [
   ['abdm', 'ayushman bharat digital mission'],
   ['health insurance claims', 'medical insurance claims', 'health claims'],
   ['health insurance', 'mediclaim', 'medical insurance'],
+  ['health checkup', 'health checkups', 'health check-up', 'health check-ups'],
   ['claim settlement', 'claims settlement', 'claims processing'],
   ['insurance executive', 'insurance advisor', 'insurance agent', 'insurance sales executive'],
   ['medical representative', 'medical rep', 'medical sales representative'],
