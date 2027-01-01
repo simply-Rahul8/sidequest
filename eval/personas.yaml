@@ -219,7 +219,7 @@
 
 - id: qa-engineer
   good: [accessibility-audits-for-online-stores, test-automation-for-small-product-teams]
-  ok: [support-answer-agent-for-saas-teams]
+  ok: [ai-evaluation-and-red-team-testing-for-ai-startups, support-answer-agent-for-saas-teams]
   text: |
     QA Engineer | Manual and automation testing | Selenium, Java
     Noida, Uttar Pradesh, India
@@ -239,7 +239,7 @@
 
 - id: bpo-voice-support
   good: [outbound-calling-desk-for-b2b-smes, cod-order-confirmation-desk, screening-desk-for-us-staffing-firms]
-  ok: [digital-help-desk-for-senior-citizens, shipment-delay-desk-for-d2c-brands, review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
+  ok: [indiamart-lead-response-desk-for-small-manufacturers, digital-help-desk-for-senior-citizens, shipment-delay-desk-for-d2c-brands, review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
   text: |
     Customer Support Associate | International voice process | US clients
     Hyderabad, Telangana, India
