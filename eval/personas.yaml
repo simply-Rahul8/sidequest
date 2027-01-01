@@ -304,7 +304,7 @@
 
 - id: retail-store-manager
   good: [google-profile-care-for-local-shops, billing-app-setup-for-kirana-shops]
-  ok: [shelf-photo-audits-for-small-fmcg-brands, catalog-desk-for-marketplace-sellers, product-photo-studio-for-online-sellers, cod-order-confirmation-desk]
+  ok: [ondc-seller-onboarding-for-small-shops-and-brands, shelf-photo-audits-for-small-fmcg-brands, catalog-desk-for-marketplace-sellers, product-photo-studio-for-online-sellers, cod-order-confirmation-desk]
   text: |
     Store Manager | Apparel retail | Sales and inventory
     Lucknow, Uttar Pradesh, India
