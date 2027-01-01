@@ -239,7 +239,7 @@
 
 - id: bpo-voice-support
   good: [outbound-calling-desk-for-b2b-smes, cod-order-confirmation-desk, screening-desk-for-us-staffing-firms]
-  ok: [shipment-delay-desk-for-d2c-brands, review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
+  ok: [digital-help-desk-for-senior-citizens, shipment-delay-desk-for-d2c-brands, review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
   text: |
     Customer Support Associate | International voice process | US clients
     Hyderabad, Telangana, India
