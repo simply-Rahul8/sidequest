@@ -7,17 +7,15 @@
 // Everything stays in my10/ (gitignored); the link it prints carries quest ids only.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { prepare } from '../src/ai.ts'
 import { readReply, type AiPick } from '../src/check.ts'
-import { extractText } from '../src/extract.ts'
 import { IST, marketFor, money, priceText } from '../src/format.ts'
 import { kitMarkdown, kitPasteable, kitPrompt, kitTag, readKit, tiers } from '../src/kit.ts'
-import { exportText } from '../src/linkedin.ts'
 import { guessLevel, guessRegion, pick, rank, type Chips } from '../src/match.ts'
 import { pasteable } from '../src/prompt.ts'
 import type { Quest } from '../src/quest.ts'
 import { shareLink } from '../src/share.ts'
+import { SHORTLIST, readProfile } from './lib.ts'
 
 const root = join(import.meta.dirname, '..')
 const dir = join(root, 'my10')
@@ -47,15 +45,8 @@ const savedShortlist = (): Saved => {
   }
 }
 
-async function read(path: string): Promise<string> {
-  const data = readFileSync(path)
-  if (/\.pdf$/i.test(path)) return extractText(await getDocument({ data: new Uint8Array(data) }).promise)
-  if (/\.zip$/i.test(path)) return exportText(new Uint8Array(data))
-  return data.toString('utf8')
-}
-
 if (cmd === 'prompt' && file) {
-  const text = (await read(file)).trim()
+  const text = (await readProfile(file)).trim()
   if (!text) fail("That file has no text SideQuest can read. Paste the profile into a .txt file instead.")
   const level = Number(flag('level') ?? guessLevel(text))
   const chips: Chips = {
@@ -66,7 +57,7 @@ if (cmd === 'prompt' && file) {
     ...(rest.includes('--keep-job') && { keep_job: true }),
   }
   const { picks, pool } = pick(rank(text, catalog()), chips)
-  const shortlist = [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()].slice(0, 20)
+  const shortlist = [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()].slice(0, SHORTLIST)
   const { sent, removed } = prepare(text)
   const saved: Saved = { sent, removed, region: chips.region!, candidates: shortlist.map(q => q.id), keyword: picks.map(m => ({ id: m.quest.id, matched: m.matched })) }
   mkdirSync(dir, { recursive: true })

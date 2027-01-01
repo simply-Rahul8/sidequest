@@ -9,17 +9,15 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'yaml'
 import type { Quest } from '../src/quest.ts'
-import { guessLevel, guessRegion, pick, rank } from '../src/match.ts'
 import { prepare } from '../src/ai.ts'
-import { check } from '../src/check.ts'
 import { brief, prompt } from '../src/prompt.ts'
 import { PROVIDERS, cost, detect, keyOf, runWithKey } from '../src/providers.ts'
+import { FREE_MODELS, SHORTLIST, freeAi, keyword as rankText, root, withAi } from './lib.ts'
 
 type Persona = { id: string; level?: 1 | 2 | 3; good: string[]; ok: string[]; text: string }
 type Answer = { result?: unknown; failed?: string; spent: number; model?: string }
 type Row = { p: Persona; ids: string[]; ms: number; failed?: string; spent: number; model?: string }
 
-const root = join(import.meta.dirname, '..')
 const args = process.argv.slice(2)
 const flag = (name: string) => (args.includes(`--${name}`) ? args[args.indexOf(`--${name}`) + 1] : undefined)
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
@@ -33,13 +31,7 @@ const known = new Set(quests.map(q => q.id))
 for (const p of [...main, ...held]) for (const id of [...p.good, ...p.ok]) if (!known.has(id)) throw new Error(`${p.id}: unknown quest "${id}"`)
 
 const personas = (args.includes('--holdout') ? held : main).slice(0, Number(flag('limit') ?? Infinity))
-const SHORTLIST = 20 // the candidates every AI path sees, as in Results.tsx and scripts/my10.ts
-
-// The app's view of a persona: its keyword 10, and the ranking the AI's shortlist is drawn from.
-function keyword(p: Persona) {
-  const { picks, pool, relaxed } = pick(rank(p.text, quests), { level: p.level ?? guessLevel(p.text), region: guessRegion(p.text) })
-  return { picks, relaxed, ids: picks.map(m => m.quest.id), list: [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()] }
-}
+const keyword = (p: Persona) => rankText(p.text, quests, p.level)
 
 function score(p: Persona, ids: string[]) {
   const top = ids.slice(0, 10)
@@ -88,9 +80,8 @@ async function tier(title: string, ask: (sent: string, list: Quest[]) => Promise
     const t0 = performance.now()
     const a = await ask(sent, list)
     const ms = performance.now() - t0
-    const ai = (a.result ? check(a.result, list.map(q => q.id), sent)?.picks.map(x => x.id) : undefined) ?? []
+    const { ai, ids } = withAi(a.result, list, sent, k.ids)
     const failed = a.failed ?? (ai.length ? undefined : 'no usable picks')
-    const ids = [...ai, ...k.ids.filter(id => !ai.includes(id))].slice(0, 10)
     rows.push({ p, ids, ms, failed, spent: a.spent, model: a.model })
     line(p, ids, failed ? `   (failed: ${failed}, keyword shown)` : '')
   }
@@ -106,17 +97,8 @@ async function tier(title: string, ask: (sent: string, list: Quest[]) => Promise
 }
 
 if (args.includes('--free')) {
-  // The same models, in the same order, as the app's Worker.
-  const list = /^AI_MODELS\s*=\s*"([^"]*)"/m.exec(readFileSync(join(root, 'wrangler.toml'), 'utf8'))?.[1] ?? ''
-  const t = await tier(`Free AI (${list.split(',')[0].split('/').pop()} first): ${n} personas`, async (sent, quests) => {
-    const res = await fetch('http://127.0.0.1:8788', { method: 'POST', body: JSON.stringify({ text: sent, quests: quests.map(brief), list }) }).catch(() => null)
-    if (!res) {
-      console.error('The eval Worker isn\'t running. Start it with `npm run eval:worker`, then run this again.')
-      process.exit(1)
-    }
-    const j = (await res.json()) as { result?: unknown; error?: string; neurons?: number; model?: string }
-    return { result: j.result, failed: j.error, spent: j.neurons ?? 0, model: j.model }
-  }, x => `${x.toLocaleString('en-IN')} Neurons of Cloudflare's free 10,000 a day`)
+  const t = await tier(`Free AI (${FREE_MODELS.split(',')[0].split('/').pop()} first): ${n} personas`, freeAi,
+    x => `${x.toLocaleString('en-IN')} Neurons of Cloudflare's free 10,000 a day`)
   console.log(`E22: the free AI ships switched on only at +0.10 liked quests on keyword; here ${delta(t.fit - kw.fit)}.`)
 }
 

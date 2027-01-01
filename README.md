@@ -16,7 +16,7 @@ What we store is listed in [PRIVACY.md](PRIVACY.md); how to add a quest is in [C
 
 ## How well it matches
 
-Scored with `npm run eval` on synthetic profiles in `eval/` (none of them real people): 25 that the matcher is tuned on, and 8 held out that nothing is tuned on. A liked quest is one a careful reviewer would call a good or reasonable pick. A round with real testers comes before launch and will replace these numbers.
+Scored with `npm run eval` on synthetic profiles in `eval/` (none of them real people): 25 that the matcher is tuned on, and 8 held out that nothing is tuned on. A liked quest is one a careful reviewer would call a good or reasonable pick. A [round with real testers](eval/TESTERS.md) comes before launch and will replace these numbers.
 
 | Ranking | Good quest in the top 3 | Liked quests in the top 10 | Seconds a run (median, p95) | Cost a run |
 |---|---|---|---|---|

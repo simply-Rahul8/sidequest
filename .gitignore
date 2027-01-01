@@ -9,3 +9,4 @@ linkcheck.md
 my10/
 *.log
 *.tsbuildinfo
+testers/
