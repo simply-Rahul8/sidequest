@@ -345,6 +345,7 @@ export const SYNONYMS: string[][] = [
   ['document control', 'document controller'],
   ['costing engineer', 'cost engineer', 'cost estimator'],
   ['estimation engineer', 'estimation executive', 'estimator'],
+  ['bill of quantities', 'bills of quantities', 'boq', 'boqs'],
   ['proposal engineer', 'proposals engineer', 'bid engineer', 'tender engineer'],
   ['rfq', 'rfqs', 'request for quotation', 'request for quote'],
   ['quotation', 'quotations'],

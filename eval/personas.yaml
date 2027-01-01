@@ -70,7 +70,7 @@
     Skills: real estate sales, negotiation, site visits, Instagram
 
 - id: presales-telecaller
-  good: [lead-callback-voice-agent-for-developers, cod-order-confirmation-desk]
+  good: [outbound-calling-desk-for-b2b-smes, lead-callback-voice-agent-for-developers, cod-order-confirmation-desk]
   ok: [listing-reels-studio-for-property-brokers]
   text: |
     Pre-Sales Executive | Real estate | Lead qualification
@@ -144,7 +144,7 @@
 
 - id: estimation-engineer
   good: [rfq-to-quote-desk-for-job-shops]
-  ok: []
+  ok: [boq-and-estimation-desk-for-small-builders]
   text: |
     Estimation Engineer | Sheet metal and fabrication | AutoCAD
     Pune, Maharashtra, India
@@ -238,7 +238,7 @@
 # Added 2027-01-01: common LinkedIn backgrounds the first 25 missed, for tuning recall on new profiles.
 
 - id: bpo-voice-support
-  good: [cod-order-confirmation-desk, screening-desk-for-us-staffing-firms]
+  good: [outbound-calling-desk-for-b2b-smes, cod-order-confirmation-desk, screening-desk-for-us-staffing-firms]
   ok: [review-reply-desk-for-restaurants, support-answer-agent-for-saas-teams, lead-callback-voice-agent-for-developers, payment-follow-up-desk-for-small-businesses]
   text: |
     Customer Support Associate | International voice process | US clients
@@ -247,7 +247,7 @@
     Skills: customer service, communication, Zendesk, English, call handling
 
 - id: data-analyst-bengaluru
-  good: [automation-builds-for-small-businesses, account-research-desk-for-b2b-founders]
+  good: [power-bi-dashboards-for-small-businesses, automation-builds-for-small-businesses, account-research-desk-for-b2b-founders]
   ok: [mandi-price-alerts-for-fpos, bookkeeping-for-us-online-sellers, catalog-desk-for-marketplace-sellers, crm-setup-for-small-b2b-teams]
   text: |
     Data Analyst | SQL, Power BI, Python
@@ -257,7 +257,7 @@
 
 - id: bank-relationship-manager
   good: [itr-filing-help-for-salaried-people, payment-follow-up-desk-for-small-businesses]
-  ok: [crm-setup-for-small-b2b-teams, gst-reconciliation-autopilot-for-ca-firms, bookkeeping-for-us-online-sellers]
+  ok: [insurance-renewal-and-claim-help-desk, crm-setup-for-small-b2b-teams, gst-reconciliation-autopilot-for-ca-firms, bookkeeping-for-us-online-sellers]
   text: |
     Relationship Manager | Retail banking | Current accounts and loans
     Pune, Maharashtra, India
@@ -275,7 +275,7 @@
     Skills: production planning, lean manufacturing, 5S, quality documentation, Excel
 
 - id: civil-site-engineer
-  good: [rfq-to-quote-desk-for-job-shops]
+  good: [boq-and-estimation-desk-for-small-builders, rfq-to-quote-desk-for-job-shops]
   ok: [lead-callback-voice-agent-for-developers, iso-9001-documentation-desk-for-small-manufacturers, listing-reels-studio-for-property-brokers, rental-management-for-nri-landlords]
   text: |
     Site Engineer | Residential construction | Estimation and billing
@@ -285,7 +285,7 @@
     Skills: AutoCAD, estimation, quantity surveying, site supervision, Excel
 
 - id: staff-nurse-chennai
-  good: [patient-education-videos-for-clinics, whatsapp-front-desk-for-small-clinics]
+  good: [home-nursing-coordination-for-families, patient-education-videos-for-clinics, whatsapp-front-desk-for-small-clinics]
   ok: [cashless-claims-desk-for-small-hospitals, ai-scribe-for-clinic-doctors]
   text: |
     Staff Nurse | B.Sc Nursing | Multi-speciality hospital
