@@ -295,7 +295,7 @@
 
 - id: travel-agent-kochi
   good: [itinerary-desk-for-travel-agencies, homestay-cohosting-desk]
-  ok: [heritage-walks-and-food-tours-by-locals, ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
+  ok: [corporate-offsite-and-team-outing-planning-desk, heritage-walks-and-food-tours-by-locals, ota-rate-and-listing-desk-for-small-hotels, review-reply-desk-for-restaurants, google-profile-care-for-local-shops]
   text: |
     Travel Consultant | Holiday packages | Kerala and international tours
     Kochi, Kerala, India
