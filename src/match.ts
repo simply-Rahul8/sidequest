@@ -1,6 +1,6 @@
 // Free matching in the browser: weighted whole-phrase hits on each quest's authored fit fields and their synonyms, rarer
 // terms counting more, the buyers a member can reach, then the chips, the level mix and the diversity rule (E8-E15).
-// shortcut: lexical recall; switch to in-browser embeddings if eval recall@40 < 0.9
+// Profile similarity from src/embed.ts breaks ties and, fused with the keyword rank, orders the AI's shortlist.
 import type { Quest } from './quest.ts'
 import { BUYER_WORDS, SYNONYMS } from './synonyms.ts'
 
@@ -10,7 +10,8 @@ export type Chips = {
 }
 export type Buyer = Quest['buyer_tags'][number]
 // `matched` holds fit terms by their synonym group's first phrase; `reach` the quest's buyers the member said they know.
-export type Match = { quest: Quest; score: number; matched: string[]; reach?: Buyer[]; stretch: boolean }
+// `sim` is the profile's embedding similarity to the quest, when the model has loaded.
+export type Match = { quest: Quest; score: number; matched: string[]; reach?: Buyer[]; stretch: boolean; sim?: number }
 
 const WEIGHT = { industries: 3, roles: 2, skills: 1, synonyms: 1 } as const
 // Acronyms that are also ordinary words ("it", "pm", "hr") count only when written in capitals (E8).
@@ -74,8 +75,8 @@ const BUYER_WEIGHT = 2
 const HEADINGS = /^[ \t]*(summary|about|experience|education|top skills|skills|certifications|languages|honors-awards|publications|projects|contact)\b:?/gim
 
 // Every quest, best first: field weight × idf for each fit term found, damped for long term lists, plus the best buyer
-// the member knows; ties by id (E11). `drop` holds terms the member turned off in review (U9).
-export function rank(profile: string, quests: Quest[], { drop = [], buyers = [] }: { drop?: string[]; buyers?: Buyer[] } = {}): Match[] {
+// the member knows; ties by similarity, then id (E11). `drop` holds terms the member turned off in review (U9).
+export function rank(profile: string, quests: Quest[], { drop = [], buyers = [], sims }: { drop?: string[]; buyers?: Buyer[]; sims?: Map<string, number> } = {}): Match[] {
   const text = profile.replace(HEADINGS, '')
   const lower = text.toLowerCase()
   const terms = quests.map(fitTerms)
@@ -96,7 +97,7 @@ export function rank(profile: string, quests: Quest[], { drop = [], buyers = [] 
       const raw = found.reduce((s, [t, w]) => s + w * idf(df.get(t)!), 0)
       const known = quest.buyer_tags.filter(t => buyers.includes(t))
       const boost = Math.max(0, ...known.map(t => BUYER_WEIGHT * idf(tagDf.get(t)!)))
-      return { quest, score: raw / (0.5 + 0.5 * terms[i].size / avg) + boost, matched: found.map(([t]) => t), reach: known, stretch: false }
+      return { quest, score: raw / (0.5 + 0.5 * terms[i].size / avg) + boost, matched: found.map(([t]) => t), reach: known, stretch: false, sim: sims?.get(quest.id) }
     })
     .sort(byScore)
 }
@@ -124,7 +125,7 @@ export function marks(text: string, terms: string[]): { text: string; hit: boole
   return out
 }
 
-const byScore = (a: Match, b: Match) => b.score - a.score || a.quest.id.localeCompare(b.quest.id)
+const byScore = (a: Match, b: Match) => b.score - a.score || (b.sim ?? 0) - (a.sim ?? 0) || a.quest.id.localeCompare(b.quest.id)
 
 // At most 2 per field, unless the best alternative scores under 85% of the quest it would replace (E12).
 function diverse(pool: Match[], n: number): Match[] {
@@ -181,6 +182,18 @@ export function pick(ranked: Match[], chips: Chips = {}, n = 10): { picks: Match
   const picks = [...diverse(pool.filter(m => m.quest.level <= level), n - stretch.length), ...stretch]
   for (const m of pool) if (picks.length < n && !picks.includes(m)) picks.push(m)
   return { picks: picks.map(m => ({ ...m, stretch: m.quest.level > level })).sort(byScore), relaxed, pool }
+}
+
+// The AI's candidates: the picks shown, then the rest of the pool by reciprocal rank fusion (k = 60) of the keyword rank
+// and the similarity rank, so a quest whose fit terms miss the profile's wording can still reach the shortlist. Quests
+// with no keyword match share one keyword rank. Without similarities this is the pool's own order.
+export function shortlist(picks: Match[], pool: Match[]): Quest[] {
+  const kw = new Map(pool.map((m, i) => [m.quest.id, m.score > 0 ? i : pool.length]))
+  const sim = new Map([...pool].sort((a, b) => (b.sim ?? 0) - (a.sim ?? 0)).map((m, i) => [m.quest.id, i]))
+  const fused = (m: Match) => 1 / (60 + kw.get(m.quest.id)!) + (m.sim == null ? 0 : 1 / (60 + sim.get(m.quest.id)!))
+  const shown = new Set(picks.map(m => m.quest.id))
+  const rest = pool.filter(m => !shown.has(m.quest.id)).sort((a, b) => fused(b) - fused(a) || byScore(a, b))
+  return [...picks, ...rest].map(m => m.quest)
 }
 
 const CODE = /\b(python|javascript|typescript|java|react|angular|node\.js|fastapi|django|langchain|software (developer|engineer)|full[- ]stack|machine learning)\b/i

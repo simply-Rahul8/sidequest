@@ -1,7 +1,8 @@
 // Your 10: settings and the text we read on one side, the quests on the other, re-ranked as either changes (U9, E13-E15, E71).
 // "Personalize with AI" re-ranks the shortlist on the free pool and adds reasons quoted from the profile.
 import { Fragment, useEffect, useMemo, useState } from 'react'
-import { guessLevel, guessRegion, kinds, marks, pick, rank, reach, variants, type Buyer, type Chips, type Kind, type Match } from './match.ts'
+import { guessLevel, guessRegion, kinds, marks, pick, rank, reach, shortlist as ordered, variants, type Buyer, type Chips, type Kind, type Match } from './match.ts'
+import { fetchModel, questVectors, similarities, type Model } from './embed.ts'
 import { BUYER_TAGS, type Quest } from './quest.ts'
 import { BUYER_WORDS } from './synonyms.ts'
 import { IST, nonLatinShare } from './format.ts'
@@ -66,7 +67,12 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const answered = useMemo(() => reach([profile.reach ?? '', extra[2]].join('\n')), [profile.reach, extra])
   const shownBuyers = useMemo(() => [...new Set([...answered, ...buyerAdd])], [answered, buyerAdd])
   const buyers = useMemo(() => shownBuyers.filter(t => !buyerOff.includes(t)), [shownBuyers, buyerOff])
-  const ranked = useMemo(() => rank(text, quests, { drop: off, buyers }), [text, quests, off, buyers])
+  // Similarity breaks ties and orders the AI shortlist once the 4 MB model has loaded; until then, or if it fails, keywords alone.
+  const [model, setModel] = useState<Model | null>(null)
+  useEffect(() => { fetchModel().then(setModel, () => {}) }, [])
+  const vectors = useMemo(() => (model ? questVectors(model, quests) : undefined), [model, quests])
+  const sims = useMemo(() => (model && vectors ? similarities(model, text, vectors) : undefined), [model, vectors, text])
+  const ranked = useMemo(() => rank(text, quests, { drop: off, buyers, sims }), [text, quests, off, buyers, sims])
   const { picks, relaxed, pool } = pick(ranked, chips)
   const matched = picks.filter(m => m.score > 0)
   const explore = picks.filter(m => m.score === 0)
@@ -117,8 +123,8 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const refill = me?.signedIn ? new Date(me.refillsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '5:30 AM'
   const estimate = Math.round(((Math.min(text.length, 8000) + 20 * 220 + 900) / 3 + 1500) / 100) * 100
 
-  // Every AI path re-ranks the same shortlist: the ten shown, then the next best, 20 at most.
-  const shortlist = [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()].slice(0, 20)
+  // Every AI path re-ranks the same shortlist: the ten shown, then the next best by keywords and similarity, 20 at most.
+  const shortlist = ordered(picks, pool).slice(0, 20)
   const ownTask = ownAi ? personalizeTask(text, shortlist) : null
   function finish(c: Checked, model: string, via: Via, removed: number) {
     const result = { key, who: c.who, picks: c.picks, model, removed, via }

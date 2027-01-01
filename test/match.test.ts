@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { guessLevel, guessRegion, has, kinds, marks, pick, rank, reach, type Match } from '../src/match.ts'
+import { guessLevel, guessRegion, has, kinds, marks, pick, rank, reach, shortlist, type Match } from '../src/match.ts'
 import type { Quest } from '../src/quest.ts'
 
 const quest = (id: string, field: string, level: 1 | 2 | 3, fit: Partial<Quest['fit']> = {}, extra: Partial<Quest> = {}) =>
@@ -193,5 +193,27 @@ describe('chip defaults', () => {
   it('guesses the market from the location', () => {
     expect(guessRegion('Hyderabad, Telangana, India')).toBe('IN')
     expect(guessRegion('Austin, Texas, United States')).toBe('global')
+  })
+})
+
+describe('shortlist', () => {
+  const quests = [
+    quest('gst', 'finance', 1, { skills: ['gst'] }),
+    quest('tally', 'finance', 1, { skills: ['tally'] }),
+    quest('audit', 'finance', 1),
+    quest('nursing', 'healthcare', 1),
+  ]
+  const text = 'Accountant: GST and Tally'
+
+  it('keeps the pool order when there are no similarities', () => {
+    const { picks, pool } = pick(rank(text, quests), {}, 1)
+    expect(shortlist(picks, pool).map(q => q.id)).toEqual(pool.map(m => m.quest.id))
+  })
+
+  it('breaks score ties by similarity and lifts a similar quest with no keyword match up the shortlist', () => {
+    const sims = new Map([['gst', 0.5], ['tally', 0.1], ['audit', 0.9], ['nursing', 0.2]])
+    const { picks, pool } = pick(rank(text, quests, { sims }), {}, 1)
+    expect(pool.slice(2).map(m => m.quest.id)).toEqual(['audit', 'nursing'])
+    expect(shortlist(picks, pool).map(q => q.id)).toEqual(['gst', 'audit', 'tally', 'nursing'])
   })
 })

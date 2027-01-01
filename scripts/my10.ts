@@ -11,11 +11,11 @@ import { prepare } from '../src/ai.ts'
 import { readReply, type AiPick } from '../src/check.ts'
 import { IST, marketFor, money, priceText } from '../src/format.ts'
 import { kitMarkdown, kitPasteable, kitPrompt, kitTag, readKit, tiers } from '../src/kit.ts'
-import { guessLevel, guessRegion, pick, rank, type Chips } from '../src/match.ts'
+import { guessLevel, guessRegion, pick, rank, shortlist as ordered, type Chips } from '../src/match.ts'
 import { pasteable } from '../src/prompt.ts'
 import type { Quest } from '../src/quest.ts'
 import { shareLink } from '../src/share.ts'
-import { SHORTLIST, readProfile } from './lib.ts'
+import { SHORTLIST, readProfile, sims } from './lib.ts'
 
 const root = join(import.meta.dirname, '..')
 const dir = join(root, 'my10')
@@ -56,8 +56,9 @@ if (cmd === 'prompt' && file) {
     ...(flag('budget') && { budget_usd: Number(flag('budget')) }),
     ...(rest.includes('--keep-job') && { keep_job: true }),
   }
-  const { picks, pool } = pick(rank(text, catalog()), chips)
-  const shortlist = [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()].slice(0, SHORTLIST)
+  const quests = catalog()
+  const { picks, pool } = pick(rank(text, quests, { sims: sims(text, quests) }), chips)
+  const shortlist = ordered(picks, pool).slice(0, SHORTLIST)
   const { sent, removed } = prepare(text)
   const saved: Saved = { sent, removed, region: chips.region!, candidates: shortlist.map(q => q.id), keyword: picks.map(m => ({ id: m.quest.id, matched: m.matched })) }
   mkdirSync(dir, { recursive: true })

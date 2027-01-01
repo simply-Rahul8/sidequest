@@ -4,13 +4,18 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { extractText } from '../src/extract.ts'
 import { exportText } from '../src/linkedin.ts'
-import { guessLevel, guessRegion, pick, rank } from '../src/match.ts'
+import { guessLevel, guessRegion, pick, rank, shortlist } from '../src/match.ts'
+import { load, questVectors, similarities } from '../src/embed.ts'
 import { check } from '../src/check.ts'
 import { brief } from '../src/prompt.ts'
 import type { Quest } from '../src/quest.ts'
 
 export const root = join(import.meta.dirname, '..')
 export const SHORTLIST = 20 // the candidates every AI path sees, as in Results.tsx
+
+const model = load(readFileSync(join(root, 'public', 'embed', 'potion-base-4M.bin')), readFileSync(join(root, 'public', 'embed', 'vocab.txt'), 'utf8'))
+// The profile's similarity to each quest, as the app computes it once the model has loaded.
+export const sims = (text: string, quests: Quest[]) => similarities(model, text, questVectors(model, quests))
 
 // A LinkedIn PDF, a data-export ZIP, or pasted text.
 export async function readProfile(path: string): Promise<string> {
@@ -25,8 +30,8 @@ export async function readProfile(path: string): Promise<string> {
 
 // The keyword 10, and the ranking the AI's shortlist is drawn from.
 export function keyword(text: string, quests: Quest[], level?: 1 | 2 | 3) {
-  const { picks, pool, relaxed } = pick(rank(text, quests), { level: level ?? guessLevel(text), region: guessRegion(text) })
-  return { picks, relaxed, ids: picks.map(m => m.quest.id), list: [...new Map([...picks, ...pool].map(m => [m.quest.id, m.quest])).values()] }
+  const { picks, pool, relaxed } = pick(rank(text, quests, { sims: sims(text, quests) }), { level: level ?? guessLevel(text), region: guessRegion(text) })
+  return { picks, relaxed, ids: picks.map(m => m.quest.id), list: shortlist(picks, pool) }
 }
 
 // As the app shows an AI ranking: its checked picks first, keyword picks filling the 10; no usable picks leaves the keyword 10.
