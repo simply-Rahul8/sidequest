@@ -10,7 +10,7 @@ import { check, type AiPick, type Checked } from './check.ts'
 import { OwnAi, personalizeTask, type OwnMode, type Via } from './OwnAi.tsx'
 import { ShareTen } from './ShareTen.tsx'
 import type { Me } from './account.tsx'
-import { Excerpt, QuestCard } from './QuestCard.tsx'
+import { Excerpt, QuestCard, REPO } from './QuestCard.tsx'
 import { readView, saveView } from './saved.ts'
 import { Icon, Questions, Segmented, narrow } from './ui.tsx'
 
@@ -379,6 +379,8 @@ export function Results({ quests, profile, onReset, me, onMe }: {
             )}
           </>
         )}
+        {/* After the 10 is where people decide it was worth it, so the one ask for a star lives here (plan: Star strategy). */}
+        <p className="star-note">SideQuest is free and open source. If your 10 helped, <a href={REPO}>a star on GitHub</a> helps other people find it.</p>
       </section>
     </div>
   )

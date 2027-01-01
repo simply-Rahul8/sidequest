@@ -356,6 +356,7 @@ input.field, select.field { height: 36px; padding-block: 0; }
 .q-ai { display: grid; gap: 4px; margin-top: 8px; color: var(--text-2); font-size: 13px; line-height: 22px; }
 .q-fit { justify-self: start; padding: 0 6px; border: 1px solid var(--line-2); border-radius: 4px; color: var(--text-2); font-size: 12px; line-height: 20px; }
 .divider { margin-top: 48px; padding-top: 24px; border-top: 1px solid var(--line-2); }
+.star-note { margin-top: 40px; color: var(--text-2); font-size: 14px; }
 .divider h2 { font: 400 22px/1.2 var(--serif); }
 .divider p { margin-top: 4px; color: var(--text-2); font-size: 14px; }
 
