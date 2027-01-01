@@ -13,7 +13,8 @@ export function load(bin: Uint8Array, vocabText: string): Model {
   // Read one by one: a Node Buffer's slice() is a view, not a copy, so a typed-array view here would start at byte 0.
   const scales = Float32Array.from({ length: rows }, (_, i) => view.getFloat32(8 + i * 4, true))
   const values = new Int8Array(bin.buffer, bin.byteOffset + 8 + rows * 4, rows * dims)
-  const vocab = new Map(vocabText.split('\n').map((t, i) => [t, i]))
+  // Either line ending: a Windows checkout with core.autocrlf writes CRLF, and every token would end in \r.
+  const vocab = new Map(vocabText.split(/\r?\n/).map((t, i) => [t, i]))
   if (vocab.size !== rows) throw new Error(`embedding model: ${vocab.size} tokens for ${rows} rows`)
   return { vocab, dims, scales, values }
 }

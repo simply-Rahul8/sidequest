@@ -1,0 +1,2 @@
+# The embedding vocab is read line by line; keep it LF on every checkout, since core.autocrlf would add carriage returns.
+public/embed/vocab.txt text eol=lf

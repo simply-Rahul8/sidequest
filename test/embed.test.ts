@@ -14,6 +14,11 @@ describe('tokenize', () => {
     expect(words('Front-end at Café, C++!')).toEqual(['front', '-', 'end', 'at', 'cafe', ',', 'c', '+', '+', '!'])
   })
 
+  it('reads a vocab file with CRLF line endings the same way', () => {
+    const crlf = load(readFileSync(join(dir, 'potion-base-4M.bin')), tokens.join('\r\n'))
+    expect(tokenize('Front-end at Café', crlf.vocab)).toEqual(tokenize('Front-end at Café', model.vocab))
+  })
+
   it('splits unknown words into word pieces and drops words it cannot spell', () => {
     const pieces = words('solidworks')
     expect(pieces.length).toBeGreaterThan(1)
