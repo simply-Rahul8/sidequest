@@ -84,7 +84,7 @@ hours_min: 8
 start_while_employed: true
 fit:
   roles: [chartered accountant, ca article, articled assistant, accountant, tax consultant, gst practitioner, accounts executive, gst executive, finance manager]
-  industries: [accounting, chartered accountancy, taxation, finance, audit]
+  industries: [accounting, chartered accountancy, taxation, finance, statutory audit]
   skills: [gst, gstr-2b, gstr-3b, itc reconciliation, input tax credit, tally, excel, bookkeeping]
   synonyms: [ca, ca inter, articleship, gst return filing, indirect tax]
   strong_if:

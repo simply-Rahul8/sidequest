@@ -52,6 +52,18 @@ describe('rank', () => {
     expect(rank('nothing relevant here', quests).map(m => m.quest.id)).toEqual(['excel-everywhere', 'gst', 'reels'])
   })
 
+  it('finds plurals of industries and skills, but a role only in the singular', () => {
+    expect(has('Fit-outs with modular kitchens', 'modular kitchen')).toBe(true)
+    expect(has('Worked with NGOs', 'ngo')).toBe(true)
+    expect(has('Trained CAs', 'ca')).toBe(true)
+    expect(has('Served teachers and traders', 'teacher', undefined, false)).toBe(false)
+    const qs = [quest('school', 'education', 1, { roles: ['teacher'] }), quest('clinic', 'healthcare', 1, { industries: ['clinic'] })]
+    const [top] = rank('Tax office serving teachers and clinics', qs)
+    expect(top.quest.id).toBe('clinic')
+    expect(rank('Tax office serving teachers and clinics', qs).find(m => m.quest.id === 'school')?.score).toBe(0)
+    expect(rank('Maths teacher at a CBSE school', qs)[0].quest.id).toBe('school')
+  })
+
   it('leaves out terms the member turned off in review (U9)', () => {
     const r = rank('Accountant in an accounting firm. Skills: GST, Tally', quests, { drop: ['gst'] })
     expect(r[0].matched).toEqual(['accounting', 'tally'])

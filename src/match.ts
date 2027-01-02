@@ -17,21 +17,23 @@ const WEIGHT = { industries: 3, roles: 2, skills: 1, synonyms: 1 } as const
 // Acronyms that are also ordinary words ("it", "pm", "hr") count only when written in capitals (E8).
 const ACRONYMS = new Set(['ai', 'ca', 'hr', 'it', 'pm', 'qa', 'tm', 'ui', 'ux'])
 
-function pattern(term: string): { source: string; caps: boolean } {
+function pattern(term: string, plural = true): { source: string; caps: boolean } {
   const t = term.trim()
   const caps = ACRONYMS.has(t.toLowerCase())
   // A space or hyphen in a term matches either or neither: "front-end" finds "frontend" and "front end".
   const needle = (caps ? t.toUpperCase() : t.toLowerCase()).replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]?')
-  return { source: `(?<![\\w+#])${needle}(?![\\w+#])`, caps }
+  // A plural "s" or "es" matches too: profiles write "clinics", "NGOs" and "modular kitchens" where quests list the singular.
+  return { source: `(?<![\\w+#])${needle}${plural ? '(?:e?s)?' : ''}(?![\\w+#])`, caps }
 }
 
 const COMPILED = new Map<string, { rx: RegExp; caps: boolean }>()
 // Ported from the job scorer's has(): a whole-word match that keeps c++, c# and node.js intact.
-export function has(text: string, term: string, lower = text.toLowerCase()): boolean {
-  let p = COMPILED.get(term)
+export function has(text: string, term: string, lower = text.toLowerCase(), plural = true): boolean {
+  const key = plural ? term : `=${term}`
+  let p = COMPILED.get(key)
   if (!p) {
-    const { source, caps } = pattern(term)
-    COMPILED.set(term, (p = { rx: new RegExp(source), caps }))
+    const { source, caps } = pattern(term, plural)
+    COMPILED.set(key, (p = { rx: new RegExp(source), caps }))
   }
   return p.rx.test(p.caps ? text : lower)
 }
@@ -87,13 +89,15 @@ export function rank(profile: string, quests: Quest[], { drop = [], buyers = [],
   const avg = terms.reduce((s, m) => s + m.size, 0) / Math.max(1, terms.length) || 1
   const idf = (n: number) => Math.log(1 + quests.length / n)
   const seen = new Map<string, boolean>()
-  const said = (t: string) => {
-    if (!seen.has(t)) seen.set(t, !drop.includes(t) && variants(t).some(v => has(text, v, lower)))
-    return seen.get(t)!
+  // A role counts only in the singular: "teachers" in a profile is usually the people it served, not the person.
+  const said = (t: string, plural: boolean) => {
+    const key = plural ? t : `=${t}`
+    if (!seen.has(key)) seen.set(key, !drop.includes(t) && variants(t).some(v => has(text, v, lower, plural)))
+    return seen.get(key)!
   }
   return quests
     .map((quest, i) => {
-      const found = [...terms[i]].filter(([t]) => said(t))
+      const found = [...terms[i]].filter(([t, w]) => said(t, w !== WEIGHT.roles))
       const raw = found.reduce((s, [t, w]) => s + w * idf(df.get(t)!), 0)
       const known = quest.buyer_tags.filter(t => buyers.includes(t))
       const boost = Math.max(0, ...known.map(t => BUYER_WEIGHT * idf(tagDf.get(t)!)))
