@@ -18,17 +18,17 @@ What we store is listed in [PRIVACY.md](PRIVACY.md); how to add a quest is in [C
 
 ## How well it matches
 
-Scored with `npm run eval` on synthetic profiles in `eval/` (none of them real people): 35 that the matcher is tuned on, and 8 held out that nothing is tuned on. A liked quest is one a careful reviewer would call a good or reasonable pick. A [round with real testers](eval/TESTERS.md) comes before launch and will replace these numbers.
+Scored with `npm run eval` on synthetic profiles in `eval/` (none of them real people): 55 that the matcher is tuned on, and 8 held out that nothing is tuned on, written and labelled against all 150 quests before the matcher saw them. A liked quest is one a careful reviewer would call a good or reasonable pick. A [round with real testers](eval/TESTERS.md) comes before launch and will replace these numbers.
 
 | Ranking | Good quest in the top 3 | Liked quests in the top 10 | Seconds a run (median, p95) | Cost a run |
 |---|---|---|---|---|
-| Matching in your browser, tuned set | 35 of 35 | 0.83 | instant | free, in your browser |
-| Matching in your browser, held-out set | 7 of 8 | 0.55 | instant | free, in your browser |
+| Matching in your browser, tuned set | 53 of 55 | 0.72 | instant | free, in your browser |
+| Matching in your browser, held-out set | 8 of 8 | 0.55 | instant | free, in your browser |
 | Free AI (gpt-oss-20b), first 25 of the tuned set | 25 of 25 | 0.88 | 5.6, 8.6 | about 65 of Cloudflare's free 10,000 Neurons a day |
-| Free AI (gpt-oss-20b), held-out set | 7 of 8 | 0.58 | 5.5, 12.0 | about 65 Neurons |
+| Free AI (gpt-oss-20b), the earlier held-out set | 7 of 8 | 0.58 | 5.5, 12.0 | about 65 Neurons |
 | Your own key | not scored yet | | | |
 
-Matching in your browser weighs the roles, industries and skills a profile shares with each quest, plus how close the profile is in meaning to each quest, from a 4 MB embedding model ([potion-base-4M](https://huggingface.co/minishlab/potion-base-4M), MIT) that runs on your device. On the held-out profiles it puts 94% of the good quests into the 20 the AI ranks (bar 90%); keywords alone managed 75%. The free AI rows were measured before that change.
+Matching in your browser weighs the roles, industries and skills a profile shares with each quest, plus how close the profile is in meaning to each quest, from a 4 MB embedding model ([potion-base-4M](https://huggingface.co/minishlab/potion-base-4M), MIT) that runs on your device. On the held-out profiles it puts 94% of the good quests into the 20 the AI ranks (bar 90%), and all of them into the first 40. The free AI rows were measured on 30 December, with 49 quests and the earlier profile sets.
 
 ## Develop
 

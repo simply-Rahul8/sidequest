@@ -443,3 +443,78 @@
     Experience: Technician at a local solar installer (2021 - present): install rooftop panels and inverters on houses, do wiring and earthing, visit homes for inverter and fan repairs on weekends.
     Education: ITI Electrician
     Skills: house wiring, solar installation, inverter repair, electrical safety
+
+# The first held-out set (written 2026-12-30 against 49 quests), moved here on 2027-01-02 with its labels refreshed
+# against 150 quests from the quest list alone, before the matcher ran on them again.
+- id: pharmacist-retail-chennai
+  good: [patient-education-videos-for-clinics, billing-app-setup-for-kirana-shops, licence-and-label-desk-for-cosmetics-and-ayurveda-makers]
+  ok: [whatsapp-front-desk-for-small-clinics, google-profile-care-for-local-shops, digital-help-desk-for-senior-citizens, home-nursing-coordination-for-families, ondc-seller-onboarding-for-small-shops-and-brands]
+  text: |
+    Registered Pharmacist | B.Pharm | Retail pharmacy
+    Chennai, Tamil Nadu, India
+    Experience: Pharmacist at a neighbourhood pharmacy (2020 - present): dispense prescriptions, manage stock and expiry dates in Marg ERP, GST billing, take repeat orders on WhatsApp, and explain dosage to elderly patients and their families.
+    Skills: pharmacy, inventory management, billing, patient counselling, WhatsApp
+
+- id: realty-sales-manager-hyderabad
+  good: [lead-callback-voice-agent-for-developers, listing-reels-studio-for-property-brokers]
+  ok: [crm-setup-for-small-b2b-teams, rental-management-for-nri-landlords, sales-call-review-and-coaching-for-small-sales-teams, property-tax-and-mutation-paperwork-desk, rent-agreement-and-property-paperwork-desk, snag-inspections-for-new-flat-buyers]
+  text: |
+    Sales Manager | Residential real estate | Site visits and channel partners
+    Hyderabad, Telangana, India
+    Experience: Sales Manager at a residential real estate developer (2019 - present): follow up portal leads from 99acres and MagicBricks, run site visits, keep the sales CRM up to date, and coordinate with 25 channel partners and property brokers.
+    Skills: real estate sales, lead management, CRM, negotiation, WhatsApp marketing
+
+- id: hotel-front-office-kochi
+  good: [ota-rate-and-listing-desk-for-small-hotels, homestay-cohosting-desk, review-reply-desk-for-restaurants]
+  ok: [itinerary-desk-for-travel-agencies, swiggy-and-zomato-listing-care-for-restaurants, google-profile-care-for-local-shops, corporate-offsite-and-team-outing-planning-desk, heritage-walks-and-food-tours-by-locals]
+  text: |
+    Front Office Manager | Hotel operations | Reservations and revenue
+    Kochi, Kerala, India
+    Experience: Front Office Manager at a 60-room business hotel (2018 - present): reservations through the channel manager for Booking.com, Agoda and MakeMyTrip, guest reviews and replies, daily revenue reports in Excel, and training the front desk team.
+    Skills: hospitality, front office, OTA management, guest relations, Excel
+
+- id: btech-cse-final-year-vizag
+  good: [one-day-websites-for-local-businesses, automation-builds-for-small-businesses]
+  ok: [support-answer-agent-for-saas-teams, accessibility-audits-for-online-stores, test-automation-for-small-product-teams, resume-and-linkedin-makeovers-for-students, ai-skills-cohort-in-your-language, mobile-app-upkeep-for-small-businesses, website-care-and-security-updates, after-school-coding-clubs-for-kids, interview-practice-app-in-regional-languages]
+  text: |
+    B.Tech Computer Science, final year | Web development | Python
+    Visakhapatnam, Andhra Pradesh, India
+    Projects: an attendance app in React and Firebase for my department; a Python scraper that tracks prices; a support chatbot built on an LLM API.
+    Internship: Web Development Intern at a local software company (2 months, 2025).
+    Skills: JavaScript, React, Python, Git, HTML, CSS, prompt engineering
+
+- id: performance-marketer-mumbai
+  good: [ad-creative-testing-studio-for-d2c-brands, google-ads-management-for-us-local-service-businesses, podcast-clip-studio]
+  ok: [product-photo-studio-for-online-sellers, linkedin-ghostwriting-for-founders, listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, trademark-watch-for-d2c-brands, amazon-ads-management-for-us-sellers, email-newsletters-and-flows-for-d2c-brands, influencer-and-ugc-outreach-for-small-d2c-brands, youtube-channel-management-for-creators-and-coaches, regional-language-social-media-for-local-businesses]
+  text: |
+    Digital Marketing Executive | Meta and Google Ads | D2C brands
+    Mumbai, Maharashtra, India
+    Experience: Digital Marketing Executive at a performance marketing agency (2022 - present): run Meta and Google Ads for skincare and apparel D2C brands, write ad copy, cut Reels in CapCut, and report ROAS every week in Google Sheets.
+    Skills: performance marketing, Meta Ads, Google Ads, copywriting, video editing
+
+- id: school-office-admin-nagpur
+  good: [fee-reminder-and-parent-updates-app-for-small-schools, weekly-practice-tests-for-private-schools, payment-follow-up-desk-for-small-businesses]
+  ok: [whatsapp-doubt-desk-for-coaching-centres, exam-notes-and-flashcard-packs, whatsapp-front-desk-for-small-clinics, college-admission-counselling-in-regional-languages, after-school-coding-clubs-for-kids]
+  text: |
+    Office Administrator | CBSE school | Admissions and fees
+    Nagpur, Maharashtra, India
+    Experience: Office Administrator at a CBSE school (2017 - present): fee collection and receipts in the school ERP, follow-ups on pending fees, admission enquiries on phone and WhatsApp, and timetables, exam schedules and notices sent to parents.
+    Skills: school administration, fee management, MS Office, parent communication
+
+- id: ecommerce-ops-jaipur
+  good: [catalog-desk-for-marketplace-sellers, cod-order-confirmation-desk, amazon-account-health-and-appeal-desk-for-sellers]
+  ok: [product-photo-studio-for-online-sellers, bookkeeping-for-us-online-sellers, ad-creative-testing-studio-for-d2c-brands, overseas-buyer-lists-for-small-exporters, shipment-delay-desk-for-d2c-brands, etsy-shop-setup-for-indian-artisans, ondc-seller-onboarding-for-small-shops-and-brands, amazon-ads-management-for-us-sellers]
+  text: |
+    E-commerce Operations Executive | Amazon and Flipkart | Home decor brand
+    Jaipur, Rajasthan, India
+    Experience: E-commerce Operations Executive at a home decor brand (2021 - present): manage Amazon and Flipkart listings, process orders and returns, cut COD return-to-origin, keep inventory in sync in Unicommerce, and coordinate product photo shoots.
+    Skills: marketplace operations, catalog management, Excel, order management
+
+- id: dairy-coop-supervisor-anand
+  good: [mandi-price-alerts-for-fpos]
+  ok: [ai-skills-cohort-in-your-language, payment-follow-up-desk-for-small-businesses, billing-app-setup-for-kirana-shops, soil-testing-and-crop-advisory-on-whatsapp, crop-insurance-claim-help-desk-for-farmers, farm-equipment-rental-booking-desk-for-villages, whatsapp-catalogue-and-credit-reminders-for-agri-dealers]
+  text: |
+    Supervisor | Milk producers' cooperative | Farmer payments
+    Anand, Gujarat, India
+    Experience: Supervisor at a village milk producers' cooperative society (2016 - present): milk collection from 30 village centres, fat and SNF test records, farmer payments every ten days, WhatsApp updates to farmers in Gujarati, and Excel reports to the district union.
+    Skills: dairy operations, cooperative management, Excel, farmer relations

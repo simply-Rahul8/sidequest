@@ -1,77 +1,79 @@
 # Held-out profiles for the matching eval (plan: "Measuring quality"). None of these are real people.
-# Written and labelled on 2026-12-30 before any matcher saw them. Score them with `npm run eval -- --holdout` to check a
-# change, but never tune quests, synonyms or the matcher against them: that's what eval/personas.yaml is for.
+# Written and labelled on 2027-01-02 against 150 quests, before any matcher saw them. Score them with
+# `npm run eval -- --holdout` to check a change, but never tune quests, synonyms or the matcher against them: that's what
+# eval/personas.yaml is for. The first held-out set (2026-12-30, 49 quests) moved there with its labels refreshed.
 # good: quests a careful reviewer would put in this person's top 3. ok: reasonable picks for their 10.
 
-- id: pharmacist-retail-chennai
-  good: [patient-education-videos-for-clinics, billing-app-setup-for-kirana-shops]
-  ok: [whatsapp-front-desk-for-small-clinics, google-profile-care-for-local-shops]
+- id: payroll-exec-coimbatore
+  good: [payroll-compliance-desk-for-small-employers, full-and-final-settlement-desk-for-small-employers]
+  ok: [household-staff-agreements-and-payroll-for-families, labour-attendance-and-wage-app-for-contractors, posh-compliance-desk-for-small-companies, hr-policies-and-onboarding-kit-for-startups, background-verification-desk-for-small-employers, tds-return-filing-desk-for-small-businesses]
   text: |
-    Registered Pharmacist | B.Pharm | Retail pharmacy
-    Chennai, Tamil Nadu, India
-    Experience: Pharmacist at a neighbourhood pharmacy (2020 - present): dispense prescriptions, manage stock and expiry dates in Marg ERP, GST billing, take repeat orders on WhatsApp, and explain dosage to elderly patients and their families.
-    Skills: pharmacy, inventory management, billing, patient counselling, WhatsApp
+    Payroll Executive | Textile mill, 900 workers
+    Coimbatore, Tamil Nadu, India
+    Experience: Payroll Executive (2019 - present): run monthly wages and overtime from the biometric attendance, file PF and ESI returns, work out gratuity and leave encashment when workers leave, and answer workers' salary questions.
+    Skills: payroll processing, PF and ESI, labour laws, Excel, attendance systems
 
-- id: realty-sales-manager-hyderabad
-  good: [lead-callback-voice-agent-for-developers, listing-reels-studio-for-property-brokers]
-  ok: [crm-setup-for-small-b2b-teams, rental-management-for-nri-landlords]
+- id: physiotherapist-pune
+  good: [home-visit-physiotherapy-practice-on-whatsapp]
+  ok: [online-yoga-batches-for-working-professionals, whatsapp-front-desk-for-small-clinics, patient-education-videos-for-clinics, membership-and-attendance-app-for-small-gyms, home-nursing-coordination-for-families, corporate-health-check-up-booking-desk]
   text: |
-    Sales Manager | Residential real estate | Site visits and channel partners
+    Physiotherapist | BPT | Orthopaedic and sports rehab
+    Pune, Maharashtra, India
+    Experience: Physiotherapist at a multispeciality hospital (2021 - present): post-surgery rehab for knee and hip replacements, back and neck pain, and exercise plans for older patients. I also see a few patients at their homes in the evenings.
+    Skills: manual therapy, exercise prescription, electrotherapy, patient education
+
+- id: it-support-engineer-hyderabad
+  good: [cyber-hygiene-checks-for-small-offices, website-care-and-security-updates]
+  ok: [cloud-cost-reviews-for-startups-on-aws-and-gcp, mobile-app-upkeep-for-small-businesses, digital-help-desk-for-senior-citizens, automation-builds-for-small-businesses, one-day-websites-for-local-businesses]
+  text: |
+    IT Support Engineer | Desktop and network support
     Hyderabad, Telangana, India
-    Experience: Sales Manager at a residential real estate developer (2019 - present): follow up portal leads from 99acres and MagicBricks, run site visits, keep the sales CRM up to date, and coordinate with 25 channel partners and property brokers.
-    Skills: real estate sales, lead management, CRM, negotiation, WhatsApp marketing
+    Experience: IT Support Engineer at a managed services company (2020 - present): set up laptops, email and Wi-Fi for small offices, manage backups and antivirus, reset passwords, fix printers, and handle tickets for 30 client companies.
+    Skills: Windows, Microsoft 365, networking, firewalls, troubleshooting, ticketing
 
-- id: hotel-front-office-kochi
-  good: [homestay-cohosting-desk, review-reply-desk-for-restaurants]
-  ok: [itinerary-desk-for-travel-agencies, swiggy-and-zomato-listing-care-for-restaurants, google-profile-care-for-local-shops]
+- id: agri-dealer-family-karimnagar
+  good: [whatsapp-catalogue-and-credit-reminders-for-agri-dealers, soil-testing-and-crop-advisory-on-whatsapp]
+  ok: [mandi-price-alerts-for-fpos, crop-insurance-claim-help-desk-for-farmers, farm-equipment-rental-booking-desk-for-villages, billing-app-setup-for-kirana-shops, payment-follow-up-desk-for-small-businesses, google-profile-care-for-local-shops]
   text: |
-    Front Office Manager | Hotel operations | Reservations and revenue
-    Kochi, Kerala, India
-    Experience: Front Office Manager at a 60-room business hotel (2018 - present): reservations through the channel manager for Booking.com, Agoda and MakeMyTrip, guest reviews and replies, daily revenue reports in Excel, and training the front desk team.
-    Skills: hospitality, front office, OTA management, guest relations, Excel
+    B.Sc Agriculture | Family business, seeds and fertilisers
+    Karimnagar, Telangana, India
+    About: I help run my father's shop selling seeds, fertilisers and pesticides to farmers in 20 villages. Many farmers buy on credit and pay after harvest, and they ask us what to spray.
+    Education: B.Sc Agriculture
+    Skills: crop protection, farmer advice, shop accounts, Telugu
 
-- id: btech-cse-final-year-vizag
-  good: [one-day-websites-for-local-businesses, automation-builds-for-small-businesses]
-  ok: [support-answer-agent-for-saas-teams, accessibility-audits-for-online-stores, test-automation-for-small-product-teams, resume-and-linkedin-makeovers-for-students, ai-skills-cohort-in-your-language]
+- id: reporter-telugu-daily
+  good: [hyperlocal-news-newsletter-on-whatsapp, regional-language-social-media-for-local-businesses]
+  ok: [youtube-channel-management-for-creators-and-coaches, rti-application-help-desk, linkedin-ghostwriting-for-founders, podcast-clip-studio, academic-editing-for-researchers]
   text: |
-    B.Tech Computer Science, final year | Web development | Python
-    Visakhapatnam, Andhra Pradesh, India
-    Projects: an attendance app in React and Firebase for my department; a Python scraper that tracks prices; a support chatbot built on an LLM API.
-    Internship: Web Development Intern at a local software company (2 months, 2025).
-    Skills: JavaScript, React, Python, Git, HTML, CSS, prompt engineering
+    Staff Reporter | Telugu daily newspaper
+    Vijayawada, Andhra Pradesh, India
+    Experience: Staff Reporter (2018 - present): cover the city beat, municipal council and courts; write three to four stories a day in Telugu; shoot short videos for the paper's website.
+    Skills: news writing, interviewing, Telugu and English, fact-checking, mobile video
 
-- id: performance-marketer-mumbai
-  good: [ad-creative-testing-studio-for-d2c-brands, podcast-clip-studio]
-  ok: [product-photo-studio-for-online-sellers, linkedin-ghostwriting-for-founders, listing-reels-studio-for-property-brokers, catalog-desk-for-marketplace-sellers, trademark-watch-for-d2c-brands]
+- id: garment-merchandiser-tiruppur
+  good: [tech-packs-for-small-clothing-brands, quality-inspections-for-overseas-buyers]
+  ok: [export-documentation-desk-for-small-exporters, overseas-buyer-lists-for-small-exporters, trade-show-lead-follow-up-desk, packaging-and-label-design-for-small-brands, iso-9001-documentation-desk-for-small-manufacturers]
   text: |
-    Digital Marketing Executive | Meta and Google Ads | D2C brands
-    Mumbai, Maharashtra, India
-    Experience: Digital Marketing Executive at a performance marketing agency (2022 - present): run Meta and Google Ads for skincare and apparel D2C brands, write ad copy, cut Reels in CapCut, and report ROAS every week in Google Sheets.
-    Skills: performance marketing, Meta Ads, Google Ads, copywriting, video editing
+    Merchandiser | Knitwear export house
+    Tiruppur, Tamil Nadu, India
+    Experience: Merchandiser (2019 - present): handle orders from two European buyers, follow each style from sampling to shipment, costing, fabric and trims sourcing, approvals on fit and colour, and third-party inspections before dispatch.
+    Skills: apparel merchandising, costing, sampling, production follow-up, buyer communication
 
-- id: school-office-admin-nagpur
-  good: [weekly-practice-tests-for-private-schools, payment-follow-up-desk-for-small-businesses]
-  ok: [whatsapp-doubt-desk-for-coaching-centres, exam-notes-and-flashcard-packs, whatsapp-front-desk-for-small-clinics]
+- id: chef-bengaluru
+  good: [home-tiffin-subscriptions-for-offices-and-pgs, fssai-registration-desk-for-home-food-businesses]
+  ok: [whatsapp-ordering-app-for-bakeries-and-sweet-shops, swiggy-and-zomato-listing-care-for-restaurants, quick-commerce-desk-for-small-food-brands, review-reply-desk-for-restaurants, heritage-walks-and-food-tours-by-locals]
   text: |
-    Office Administrator | CBSE school | Admissions and fees
-    Nagpur, Maharashtra, India
-    Experience: Office Administrator at a CBSE school (2017 - present): fee collection and receipts in the school ERP, follow-ups on pending fees, admission enquiries on phone and WhatsApp, and timetables, exam schedules and notices sent to parents.
-    Skills: school administration, fee management, MS Office, parent communication
+    Sous Chef | Hotel management graduate
+    Bengaluru, Karnataka, India
+    Experience: Sous Chef at a business hotel (2020 - present): run the South Indian and Continental sections, plan menus and food costs, train commis cooks, and keep the kitchen ready for hygiene audits.
+    Education: Diploma in Hotel Management
+    Skills: menu planning, food costing, kitchen management, food safety
 
-- id: ecommerce-ops-jaipur
-  good: [catalog-desk-for-marketplace-sellers, cod-order-confirmation-desk]
-  ok: [product-photo-studio-for-online-sellers, bookkeeping-for-us-online-sellers, ad-creative-testing-studio-for-d2c-brands, overseas-buyer-lists-for-small-exporters]
+- id: lic-agent-madurai
+  good: [insurance-renewal-and-claim-help-desk, cashless-claims-desk-for-small-hospitals]
+  ok: [will-and-succession-paperwork-desk, itr-filing-help-for-salaried-people, digital-help-desk-for-senior-citizens, crop-insurance-claim-help-desk-for-farmers, outbound-calling-desk-for-b2b-smes]
   text: |
-    E-commerce Operations Executive | Amazon and Flipkart | Home decor brand
-    Jaipur, Rajasthan, India
-    Experience: E-commerce Operations Executive at a home decor brand (2021 - present): manage Amazon and Flipkart listings, process orders and returns, cut COD return-to-origin, keep inventory in sync in Unicommerce, and coordinate product photo shoots.
-    Skills: marketplace operations, catalog management, Excel, order management
-
-- id: dairy-coop-supervisor-anand
-  good: [mandi-price-alerts-for-fpos]
-  ok: [ai-skills-cohort-in-your-language, payment-follow-up-desk-for-small-businesses, billing-app-setup-for-kirana-shops]
-  text: |
-    Supervisor | Milk producers' cooperative | Farmer payments
-    Anand, Gujarat, India
-    Experience: Supervisor at a village milk producers' cooperative society (2016 - present): milk collection from 30 village centres, fat and SNF test records, farmer payments every ten days, WhatsApp updates to farmers in Gujarati, and Excel reports to the district union.
-    Skills: dairy operations, cooperative management, Excel, farmer relations
+    Insurance Advisor | Life and health insurance
+    Madurai, Tamil Nadu, India
+    About: Twelve years as an insurance agent with about 600 families as clients. I remind them about premiums, help with nominee changes, and sit with families when a claim has to be filed.
+    Skills: life insurance, health insurance, claim settlement, client relationships, Tamil
