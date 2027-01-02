@@ -1,6 +1,6 @@
 # SideQuest
 
-**Find your 10 side quests.** Drop your LinkedIn PDF and get the 10 low-capital, AI-era businesses you're unfairly qualified to start. Every quest shows its evidence, its real running costs and the math.
+**Ten side quests from your LinkedIn profile.** Drop in your LinkedIn PDF and get the 10 low-capital, AI-era businesses you're unfairly qualified to start. Every quest shows its evidence, its real running costs and the math.
 
 > Status: live at **https://app.sidequest10.workers.dev**, ahead of the launch on 19 January 2027.
 
@@ -8,11 +8,11 @@
 
 - **Open quest library.** `quests/` holds every quest as Markdown you can read, reuse (CC BY 4.0) and improve.
 - **Evidence first.** Each quest cites at least two dated public signals, such as ads running, real prices or job posts.
-- **No funnel.** Matching runs in your browser. Free AI runs need only a GitHub sign-in, and we store a scrambled ID and a token count, nothing else.
+- **Private by default.** Matching runs in your browser. Free AI runs need only a GitHub sign-in, and we store a scrambled ID and a token count, nothing else.
 - **Your AI, if you like.** Personalize your 10, or rewrite any quest's first message from your profile, on the free AI pool, with your own Claude, OpenAI or Gemini key (it goes from your browser straight to that provider and is never stored), or by pasting the prompt into any chatbot. Every answer gets the same check: picks only from your shortlist, and reasons only with quotes your profile really contains.
 - **A launch kit for the quest you pick.** A 30-day plan, five first messages, landing-page words and price tiers, written from your profile on your own key or any chatbot. Prices come from the quest, and any other figure the AI adds is flagged for you to check.
 
-Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outskill, GrowthSchool or Find My 10. A side-by-side test against Find My 10 isn't possible yet: its site rejects the access code shared on the episode.
+Inspired by an idea discussed on Figuring Out (FO602). Not affiliated with Outskill, GrowthSchool or Find My 10.
 
 What we store is listed in [PRIVACY.md](PRIVACY.md); how to add a quest is in [CONTRIBUTING.md](CONTRIBUTING.md).
 

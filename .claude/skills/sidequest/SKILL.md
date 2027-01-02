@@ -1,9 +1,9 @@
 ---
 name: sidequest
-description: Find your 10 side quests (small AI-era businesses you can start for under $1,000) from a LinkedIn profile PDF, LinkedIn data export or pasted profile text, using SideQuest's open quest library and your own Claude. Use when someone asks for side quests, side businesses or "my 10" from their profile.
+description: Ten side quests (small AI-era businesses you can start for under $1,000) from a LinkedIn profile PDF, LinkedIn data export or pasted profile text, using SideQuest's open quest library and your own Claude. Use when someone asks for side quests or side businesses from their profile.
 ---
 
-# SideQuest: find your 10 side quests
+# SideQuest: ten side quests from your LinkedIn profile
 
 This runs the web app's pipeline in this repo, with you (Claude, on the member's own plan) as the AI. The same scripts
 do the matching and check every answer, so the result matches what the app would show.

@@ -37,7 +37,7 @@ export type Quest = {
 export type MarketMath = { target: string; customers: number; unit: string; margin_per_unit: number; margin_pct: number; reachable?: number; share_pct?: number }
 
 const MARKETS = [['in', 'IN'], ['global', 'global']] as const
-// E36: never cite the original's paid playbooks; E31: no tracking or affiliate links; E45: no raw HTML from contributors.
+// E36: no evidence from paid course or playbook sites; E31: no tracking or affiliate links; E45: no raw HTML from contributors.
 const BLOCKED_HOSTS = /(^|\.)(outskill\.com|growthschool\.io|chatgpt\.site)$/i
 const TRACKING = /[?&](utm_[a-z]+|ref|aff|affiliate|fbclid|gclid)=/i
 const HTML = /<\/?[a-z][^>]*>/i

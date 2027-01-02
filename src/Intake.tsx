@@ -44,9 +44,9 @@ export function Intake({ quests, onProfile }: { quests: Quest[] | null; onProfil
   return (
     <div className="intro">
       <div className="intro-copy">
-        <h1>Find your 10 side quests</h1>
+        <h1>Ten side quests from your LinkedIn profile</h1>
         <p className="lede">
-          Drop in your LinkedIn profile and get ten small businesses you're already qualified to start. Each one shows who pays,
+          Drop it in and get ten small businesses you're already qualified to start. Each one shows who pays,
           the public evidence, what it costs to start and the math.
         </p>
 
@@ -75,7 +75,7 @@ export function Intake({ quests, onProfile }: { quests: Quest[] | null; onProfil
               <form onSubmit={e => { e.preventDefault(); onProfile({ text: paste, source: 'paste' }) }}>
                 <textarea className="field" rows={8} value={paste} onChange={e => setPaste(e.target.value)} aria-label="Your profile text"
                   placeholder="Paste your LinkedIn headline, About, Experience and Skills, or your CV" />
-                <button className="primary" disabled={paste.trim().length < 40}>Find my 10</button>
+                <button className="primary" disabled={paste.trim().length < 40}>Show my side quests</button>
               </form>
             )}
 
@@ -110,7 +110,7 @@ export function Intake({ quests, onProfile }: { quests: Quest[] | null; onProfil
             {mode === 'ask' && (
               <form onSubmit={e => { e.preventDefault(); onProfile({ text: answers.slice(0, 2).filter(Boolean).join('\n'), source: 'ask', reach: answers[2] }) }}>
                 <Questions values={answers} onChange={setAnswers} />
-                <button className="primary" disabled={!answers.some(a => a.trim())}>Find my 10</button>
+                <button className="primary" disabled={!answers.some(a => a.trim())}>Show my side quests</button>
               </form>
             )}
 

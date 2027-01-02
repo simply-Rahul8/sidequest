@@ -10,7 +10,7 @@ Thanks for helping. Most contributions are quests, and a good quest is mostly go
    - **Prices** for India and for global buyers, each with a source page, or `estimate` when there isn't one.
    - **Costs:** the start budget (lines that add up to `start_cost_usd`, at most $1,000) and the cost to serve one customer.
    - **Fit terms** describe the person who would run the quest, not the buyer: "payroll executive", not "small businesses". Specific phrases beat single words: lint rejects words such as "education" or "retail" that turn up inside unrelated phrases ("patient education", "retail banking"). List the adjacent professions who could run the quest too, such as nurses for a clinic service. When profiles say a term another way ("CA" for "chartered accountant"), add that wording to `src/synonyms.ts` instead of listing both in the quest.
-3. Keep it yours: no content from paid playbooks or courses (including the Find My 10 / Solo Index material), no tracking or affiliate links, no raw HTML.
+3. Keep it yours: write the quest in your own words, with nothing copied from paid playbooks, courses or other products, no tracking or affiliate links, no raw HTML.
 4. Run the checks, then open a pull request:
 
    ```sh
