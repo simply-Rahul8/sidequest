@@ -41,7 +41,8 @@ function setup(over: Partial<Env> = {}) {
       const file = new URL(u).pathname
       return file === '/catalog-ai.json' ? Response.json(QUESTS) : file === '/catalog-msg.json' ? Response.json(MESSAGES) : new Response('', { status: 404 })
     } },
-    APP_ORIGIN: ORIGIN, GITHUB_CLIENT_ID: 'client-id', GITHUB_CLIENT_SECRET: 'client-secret', SESSION_SECRET: 'test-session-secret',
+    APP_ORIGIN: ORIGIN, GITHUB_CLIENT_ID: 'client-id', GITHUB_CLIENT_SECRET: 'client-secret', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '',
+    SESSION_SECRET: 'test-session-secret',
     QUOTA_TOKENS: '12000', POOL_NEURONS: '9000', AI_MODELS: 'model-a, model-b', ...over,
   }
   return { db, env }
@@ -58,10 +59,20 @@ function github(token: object = { access_token: 'gho_test', token_type: 'bearer'
   return fetch
 }
 
-async function signIn(env: Env) {
-  const start = await call(env, '/auth/github')
+// Google's token endpoint, answering with an ID token as it documents; only its claims are read, so the signature is a stub.
+const GOOGLE = { GOOGLE_CLIENT_ID: 'google-id', GOOGLE_CLIENT_SECRET: 'google-secret' }
+function google(claims: object = {}, answer?: object) {
+  const payload = { iss: 'https://accounts.google.com', aud: 'google-id', sub: '109876543210', exp: Math.floor(Date.now() / 1000) + 3600, ...claims }
+  const idToken = ['e30', Buffer.from(JSON.stringify(payload)).toString('base64url'), 'sig'].join('.')
+  const fetch = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) => Response.json(answer ?? { access_token: 'ya29.test', id_token: idToken }))
+  vi.stubGlobal('fetch', fetch)
+  return fetch
+}
+
+async function signIn(env: Env, p = 'github') {
+  const start = await call(env, `/auth/${p}`)
   const state = new URL(start.headers.get('Location')!).searchParams.get('state')
-  const back = await call(env, `/auth/github/callback?code=the-code&state=${state}`, { headers: { Cookie: pair(cookieOf(start, '__Host-sq_oauth')) } })
+  const back = await call(env, `/auth/${p}/callback?code=the-code&state=${state}`, { headers: { Cookie: pair(cookieOf(start, '__Host-sq_oauth')) } })
   return { start, back, session: pair(cookieOf(back, '__Host-sq_session')) }
 }
 
@@ -163,11 +174,12 @@ describe('member API', () => {
 
   it('offers sign-in only on the app address and only once GitHub is set up (E25)', async () => {
     const { env } = setup()
-    expect(await (await call(env, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: true, ai: true })
-    expect(await (await call(env, '/api/me', {}, 'https://preview.example')).json()).toEqual({ signedIn: false, signInEnabled: false, ai: true })
+    expect(await (await call(env, '/api/me')).json()).toEqual({ signedIn: false, signIn: ['github'], ai: true })
+    expect(await (await call(env, '/api/me', {}, 'https://preview.example')).json()).toEqual({ signedIn: false, signIn: [], ai: true })
     expect((await call(env, '/auth/github', {}, 'https://preview.example')).headers.get('Location')).toBe('https://preview.example/?signin=unavailable')
     const { env: bare } = setup({ GITHUB_CLIENT_ID: '' })
-    expect(await (await call(bare, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: false, ai: true })
+    expect(await (await call(bare, '/api/me')).json()).toEqual({ signedIn: false, signIn: [], ai: true })
+    expect((await call(bare, '/auth/github')).headers.get('Location')).toBe(`${ORIGIN}/?signin=unavailable`)
   })
 
   it('deletes the token counts of every finished day each night (PRIVACY.md)', async () => {
@@ -187,6 +199,53 @@ describe('member API', () => {
   })
 })
 
+describe('Google sign-in (E24)', () => {
+  it('sends members to Google asking for the account id only, with a state and a PKCE challenge', async () => {
+    const { env } = setup(GOOGLE)
+    const res = await call(env, '/auth/google')
+    const to = new URL(res.headers.get('Location')!)
+    expect(to.origin + to.pathname).toBe('https://accounts.google.com/o/oauth2/v2/auth')
+    expect(Object.fromEntries(to.searchParams)).toMatchObject({
+      client_id: 'google-id', redirect_uri: `${ORIGIN}/auth/google/callback`, response_type: 'code', scope: 'openid', code_challenge_method: 'S256',
+    })
+    expect(to.searchParams.get('state')).toBe(pair(cookieOf(res, '__Host-sq_oauth')).split('=')[1].split('.')[0])
+  })
+
+  it('signs in from the ID token, with a member id apart from any GitHub account', async () => {
+    const { env } = setup(GOOGLE)
+    const fetch = google()
+    const { back, session } = await signIn(env, 'google')
+    expect(back.headers.get('Location')).toBe(`${ORIGIN}/`)
+    expect(session).not.toContain('109876543210')
+    expect(String(fetch.mock.calls[0][0])).toBe('https://oauth2.googleapis.com/token')
+    const body = fetch.mock.calls[0][1]!.body as URLSearchParams
+    expect(Object.fromEntries(body)).toMatchObject({
+      client_id: 'google-id', client_secret: 'google-secret', code: 'the-code', grant_type: 'authorization_code', redirect_uri: `${ORIGIN}/auth/google/callback`,
+    })
+    expect(body.get('code_verifier')).toBeTruthy()
+    expect(await (await call(env, '/api/me', { headers: { Cookie: session } })).json()).toMatchObject({ signedIn: true, signIn: ['google', 'github'] })
+    expect((await signIn(env, 'google')).session.split('.')[0]).toBe(session.split('.')[0])
+    github(undefined, { id: 109876543210 })
+    expect((await signIn(env)).session.split('.')[0]).not.toBe(session.split('.')[0])
+  })
+
+  it("refuses an ID token meant for another app, from another issuer, expired, or missing", async () => {
+    const { env } = setup(GOOGLE)
+    for (const [claims, answer] of [[{ aud: 'another-app' }], [{ iss: 'https://accounts.example' }], [{ exp: 1 }], [{}, { error: 'invalid_grant' }]] as const) {
+      google(claims, answer)
+      expect((await signIn(env, 'google')).back.headers.get('Location')).toBe(`${ORIGIN}/?signin=failed`)
+    }
+  })
+
+  it('is offered only once its client id is set, and unknown providers are not found', async () => {
+    const { env } = setup()
+    expect((await call(env, '/auth/google')).headers.get('Location')).toBe(`${ORIGIN}/?signin=unavailable`)
+    expect((await call(env, '/auth/toString')).status).toBe(404)
+    const { env: both } = setup(GOOGLE)
+    expect(await (await call(both, '/api/me')).json()).toEqual({ signedIn: false, signIn: ['google', 'github'], ai: true })
+  })
+})
+
 describe('free AI run (E16-E22, E28)', () => {
   const PROFILE = 'Accountant at a trading firm. GST returns and Tally for 40 clients.'
   const run = (env: Env, session: string, body: unknown = { text: PROFILE, candidates: ['gst-desk', 'reels-studio'] }) =>
@@ -196,7 +255,7 @@ describe('free AI run (E16-E22, E28)', () => {
 
   it('switches off cleanly when no model is set (E22)', async () => {
     const { db, env } = setup({ AI_MODELS: '' })
-    expect(await (await call(env, '/api/me')).json()).toEqual({ signedIn: false, signInEnabled: true, ai: false })
+    expect(await (await call(env, '/api/me')).json()).toEqual({ signedIn: false, signIn: ['github'], ai: false })
     github()
     const { session } = await signIn(env)
     expect(await (await call(env, '/api/me', { headers: { Cookie: session } })).json()).toMatchObject({ signedIn: true, ai: false })

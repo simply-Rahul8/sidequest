@@ -2,7 +2,7 @@
 // A rewrite stays in this tab per quest until Start over, like the launch kit.
 import { useState, type ReactNode } from 'react'
 import { prepare, rewrite, type AiError } from './ai.ts'
-import type { Me } from './account.tsx'
+import { SignInLinks, type Me } from './account.tsx'
 import { MESSAGE_SCHEMA, checkMessage, messageBrief, messagePasteable, messagePrompt, messageTag, readMessage, type Rewrite } from './message.ts'
 import { OwnAi, withinPaste, type AiTask, type OwnMode, type Via } from './OwnAi.tsx'
 import type { Quest } from './quest.ts'
@@ -32,7 +32,7 @@ export function FirstMessage({ q, text, me, onMe }: { q: Quest; text: string; me
   const [made, setMade] = useState(() => loadSaved<Saved>(SAVED_MESSAGE, q.id, s => typeof s?.message === 'string' && Array.isArray(s.unchecked)))
   const [state, setState] = useState<'' | 'running' | AiError>('')
   const [mode, setMode] = useState<OwnMode | null>(null)
-  const free = !!me?.ai && (me.signedIn || me.signInEnabled)
+  const free = !!me?.ai && (me.signedIn || me.signIn.length > 0)
   const refill = me?.signedIn ? new Date(me.refillsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '5:30 AM'
   const estimate = Math.round(((Math.min(text.length, 8000) + 900) / 3 + 300) / 100) * 100
 
@@ -56,7 +56,7 @@ export function FirstMessage({ q, text, me, onMe }: { q: Quest; text: string; me
   const own = (m: OwnMode, label: string) => <button type="button" className="textlink" onClick={() => { setMode(m); setState('') }}>{label}</button>
   const alternatives = <>use {own('key', 'your own key')} or {own('paste', 'any chatbot')}</>
   const NOTES: Record<AiError, ReactNode> = {
-    signin: <>Sign in with GitHub for a free rewrite, or {alternatives}. <a href="/auth/github">Sign in with GitHub</a></>,
+    signin: <>Sign in for a free rewrite, or {alternatives}. <SignInLinks me={me} /></>,
     allowance: <>You don't have enough free AI tokens left today. They refill at {refill}; until then, {alternatives}.</>,
     pool: <>Today's shared free AI pool is used up. It refills at {refill}; until then, {alternatives}.</>,
     failed: <>The free AI didn't return a usable message this time. Try again in a minute, or {alternatives}.</>,
@@ -77,7 +77,7 @@ export function FirstMessage({ q, text, me, onMe }: { q: Quest; text: string; me
       {text.trim() && !made && !mode && (
         <p className="small">
           {start('Rewrite it for me')} from your profile:{' '}
-          {free ? <>free with GitHub sign-in, about {estimate.toLocaleString('en-IN')} of your daily tokens. Or {alternatives}.</> : <>{alternatives}.</>}
+          {free ? <>free when you sign in, about {estimate.toLocaleString('en-IN')} of your daily tokens. Or {alternatives}.</> : <>{alternatives}.</>}
         </p>
       )}
       {state && !running && <p className="note" role="status">{NOTES[state]}</p>}

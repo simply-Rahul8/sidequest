@@ -6,6 +6,8 @@ export interface Env {
   APP_ORIGIN: string // sign-in shows only on this address, so other URLs never hit a callback mismatch (E25)
   GITHUB_CLIENT_ID: string
   GITHUB_CLIENT_SECRET: string
+  GOOGLE_CLIENT_ID: string // empty switches Google sign-in off
+  GOOGLE_CLIENT_SECRET: string
   SESSION_SECRET: string
   QUOTA_TOKENS: string // each member's free AI tokens a day
   POOL_NEURONS: string // everyone's Neurons a day, kept below Cloudflare's free 10,000 (E18)

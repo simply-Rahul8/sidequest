@@ -1,6 +1,6 @@
 // The Worker answers /auth/* and /api/*; every other path is the built app, served straight from ./dist (plan: Architecture).
 import { models, personalize, rewrite } from './ai.ts'
-import { callback, member, signIn, signOut, unavailable } from './auth.ts'
+import { SIGN_IN, callback, configured, isSignIn, member, signIn, signOut, unavailable, type SignInWith } from './auth.ts'
 import type { Env } from './types.ts'
 import { json, nextReset, utcDay } from './util.ts'
 
@@ -9,10 +9,13 @@ export default {
     const url = new URL(req.url)
     // E26: anything that changes state must come from our own pages.
     if (req.method === 'POST' && req.headers.get('Origin') !== url.origin) return json({ error: 'forbidden' }, 403)
-    const enabled = !!env.GITHUB_CLIENT_ID && (!env.APP_ORIGIN || env.APP_ORIGIN === url.origin)
+    const enabled = SIGN_IN.filter(p => configured(env, p) && (!env.APP_ORIGIN || env.APP_ORIGIN === url.origin))
+    const [, auth, p, back] = url.pathname.split('/')
+    if (req.method === 'GET' && auth === 'auth' && isSignIn(p)) {
+      if (back === 'callback') return callback(req, env, p)
+      if (back === undefined) return enabled.includes(p) ? signIn(req, env, p) : unavailable(req)
+    }
     switch (`${req.method} ${url.pathname}`) {
-      case 'GET /auth/github': return enabled ? signIn(req, env) : unavailable(req)
-      case 'GET /auth/github/callback': return callback(req, env)
       case 'POST /auth/logout': return signOut()
       case 'GET /api/me': return me(req, env, enabled)
       case 'POST /api/me/delete': return deleteMe(req, env)
@@ -34,13 +37,13 @@ export default {
   },
 }
 
-async function me(req: Request, env: Env, signInEnabled: boolean): Promise<Response> {
+async function me(req: Request, env: Env, signIn: SignInWith[]): Promise<Response> {
   const id = await member(req, env)
   const ai = models(env).length > 0
-  if (!id) return json({ signedIn: false, signInEnabled, ai })
+  if (!id) return json({ signedIn: false, signIn, ai })
   const quota = Number(env.QUOTA_TOKENS)
   const used = await env.DB.prepare('SELECT tokens FROM usage WHERE member = ? AND day = ?').bind(id, utcDay()).first<{ tokens: number }>()
-  return json({ signedIn: true, ai, quota, tokensLeft: Math.max(0, quota - (used?.tokens ?? 0)), refillsAt: nextReset() })
+  return json({ signedIn: true, signIn, ai, quota, tokensLeft: Math.max(0, quota - (used?.tokens ?? 0)), refillsAt: nextReset() })
 }
 
 // E29: "Delete my data" removes every row for the member, then signs them out.

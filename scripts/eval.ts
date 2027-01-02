@@ -2,7 +2,7 @@
 //   npm run eval                          eval/personas.yaml, keyword only (what CI runs)
 //   npm run eval -- --holdout             eval/holdout.yaml instead: personas kept out of tuning, scored for the record
 //   npm run eval -- --free                also the free AI, through eval/worker.ts (start it first with npm run eval:worker)
-//   npm run eval -- --key-file <path> [--model <id>]   also your own key's AI: costs money; the key is never printed
+//   npm run eval -- --key-file <path> [--model <id>] [--thinking low|medium|high]   also your own key's AI: costs money; the key is never printed
 //   --limit N scores only the first N personas; --why prints the terms behind each keyword top 3.
 // `npm run eval` rebuilds public/catalog.json first.
 import { readFileSync } from 'node:fs'
@@ -11,7 +11,7 @@ import { parse } from 'yaml'
 import type { Quest } from '../src/quest.ts'
 import { prepare } from '../src/ai.ts'
 import { brief, prompt } from '../src/prompt.ts'
-import { PROVIDERS, cost, detect, keyOf, runWithKey } from '../src/providers.ts'
+import { PERSONALIZE, PROVIDERS, cost, detect, keyOf, runWithKey, type Task } from '../src/providers.ts'
 import { FREE_MODELS, SHORTLIST, freeAi, keyword as rankText, root, withAi } from './lib.ts'
 
 type Persona = { id: string; level?: 1 | 2 | 3; good: string[]; ok: string[]; text: string }
@@ -110,15 +110,16 @@ if (file) {
     console.error("That file has no Claude (sk-ant-), OpenAI (sk-) or Gemini (AIza or AQ.) key.")
     process.exit(1)
   }
+  const task = { ...PERSONALIZE, thinking: flag('thinking') as Task['thinking'] }
   const model = PROVIDERS[provider].models.find(m => m.id === flag('model')) ?? PROVIDERS[provider].models[0]
   const size = (sent: string, list: Quest[]) => prompt(sent, list.map(brief)).reduce((a, m) => a + m.content.length, 0)
   const estimate = personas.reduce((a, p) => a + cost(model, size(prepare(p.text).sent, keyword(p).list.slice(0, SHORTLIST))), 0)
   await tier(`Your key (${model.label}): ${n} personas, about $${estimate.toFixed(2)} in all. The key is read from the file, never printed`, async (sent, quests) => {
-    let out = await runWithKey(provider, model.id, key, prompt(sent, quests.map(brief)))
+    let out = await runWithKey(provider, model.id, key, prompt(sent, quests.map(brief)), task)
     // A busy or rate-limited provider gets one more try (Gemini answered 503 "high demand" often on 2026-12-30).
     if (!out.ok && (out.error === 'busy' || out.error === 'rate')) {
       await sleep(20000)
-      out = await runWithKey(provider, model.id, key, prompt(sent, quests.map(brief)))
+      out = await runWithKey(provider, model.id, key, prompt(sent, quests.map(brief)), task)
     }
     return out.ok ? { result: out.result, spent: cost(model, size(sent, quests)) } : { failed: out.error, spent: 0 }
   }, x => `about $${x.toFixed(2)} spent`)

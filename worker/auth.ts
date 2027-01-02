@@ -1,5 +1,6 @@
-// GitHub sign-in (E24-E26). The state and a PKCE verifier ride in a 10-minute cookie; the session cookie holds only a
-// scrambled member id and an expiry, signed with SESSION_SECRET. GitHub's token is used once to read the id, never stored.
+// Google and GitHub sign-in (E24-E26). The state and a PKCE verifier ride in a 10-minute cookie; the session cookie holds
+// only a scrambled member id and an expiry, signed with SESSION_SECRET. The provider's token is used once to read the
+// account's id, never stored.
 import type { Env } from './types.ts'
 
 const SESSION = '__Host-sq_session'
@@ -34,37 +35,49 @@ function redirect(req: Request, to: string, ...cookies: string[]): Response {
   for (const c of cookies) headers.append('Set-Cookie', c)
   return new Response(null, { status: 302, headers })
 }
-const callbackUrl = (req: Request) => new URL('/auth/github/callback', req.url).toString()
 
-export async function signIn(req: Request, env: Env): Promise<Response> {
+export type SignInWith = 'google' | 'github'
+type Exchange = (code: string, verifier: string, redirectUri: string, env: Env) => Promise<string | null>
+const PROVIDERS: Record<SignInWith, { authorize: string; params: Record<string, string>; clientId: (env: Env) => string; id: Exchange }> = {
+  // Scope openid alone: Google's answer carries only its stable account id, no email, name or photo.
+  google: { authorize: 'https://accounts.google.com/o/oauth2/v2/auth', params: { response_type: 'code', scope: 'openid' }, clientId: env => env.GOOGLE_CLIENT_ID, id: googleId },
+  // No scope: the token can read public profile data only, and we read just the numeric id.
+  github: { authorize: 'https://github.com/login/oauth/authorize', params: {}, clientId: env => env.GITHUB_CLIENT_ID, id: githubId },
+}
+export const SIGN_IN = Object.keys(PROVIDERS) as SignInWith[]
+export const isSignIn = (p = ''): p is SignInWith => Object.hasOwn(PROVIDERS, p)
+export const configured = (env: Env, p: SignInWith) => !!PROVIDERS[p].clientId(env)
+const callbackUrl = (req: Request, p: SignInWith) => new URL(`/auth/${p}/callback`, req.url).toString()
+
+export async function signIn(req: Request, env: Env, p: SignInWith): Promise<Response> {
   const state = random()
   const verifier = random()
-  const url = new URL('https://github.com/login/oauth/authorize')
-  // No scope: the token can read public profile data only, and we read just the numeric id.
+  const url = new URL(PROVIDERS[p].authorize)
   url.search = new URLSearchParams({
-    client_id: env.GITHUB_CLIENT_ID,
-    redirect_uri: callbackUrl(req),
+    client_id: PROVIDERS[p].clientId(env),
+    redirect_uri: callbackUrl(req, p),
     state,
     code_challenge: b64url(await crypto.subtle.digest('SHA-256', enc.encode(verifier))),
     code_challenge_method: 'S256',
+    ...PROVIDERS[p].params,
   }).toString()
   return redirect(req, url.toString(), cookie(OAUTH, `${state}.${verifier}`, 600))
 }
 
-export async function callback(req: Request, env: Env): Promise<Response> {
+export async function callback(req: Request, env: Env, p: SignInWith): Promise<Response> {
   const url = new URL(req.url)
   const [state, verifier] = read(req, OAUTH).split('.')
   const done = (to: string, ...cookies: string[]) => redirect(req, to, cookie(OAUTH, '', 0), ...cookies)
   if (url.searchParams.get('error') === 'access_denied') return done('/?signin=cancelled')
   const code = url.searchParams.get('code')
   if (!code || !state || !verifier || !same(state, url.searchParams.get('state') ?? '')) return done('/?signin=expired')
-  const id = await githubId(code, verifier, callbackUrl(req), env).catch(() => null)
-  if (id === null) return done('/?signin=failed')
-  const value = `${await hmac(env.SESSION_SECRET, `member:github:${id}`)}.${Math.floor(Date.now() / 1000) + SESSION_SECONDS}`
+  const id = await PROVIDERS[p].id(code, verifier, callbackUrl(req, p), env).catch(() => null)
+  if (!id) return done('/?signin=failed')
+  const value = `${await hmac(env.SESSION_SECRET, `member:${p}:${id}`)}.${Math.floor(Date.now() / 1000) + SESSION_SECONDS}`
   return done('/', cookie(SESSION, `${value}.${await hmac(env.SESSION_SECRET, `session:${value}`)}`, SESSION_SECONDS))
 }
 
-async function githubId(code: string, verifier: string, redirectUri: string, env: Env): Promise<number | null> {
+async function githubId(code: string, verifier: string, redirectUri: string, env: Env): Promise<string | null> {
   const token = await fetch('https://github.com/login/oauth/access_token', {
     method: 'POST',
     headers: { Accept: 'application/json' },
@@ -77,7 +90,25 @@ async function githubId(code: string, verifier: string, redirectUri: string, env
     headers: { Authorization: `Bearer ${token.access_token}`, Accept: 'application/vnd.github+json', 'User-Agent': 'SideQuest' },
   })
   const { id } = user.ok ? ((await user.json()) as { id?: unknown }) : {}
-  return typeof id === 'number' ? id : null
+  return typeof id === 'number' ? String(id) : null
+}
+
+async function googleId(code: string, verifier: string, redirectUri: string, env: Env): Promise<string | null> {
+  const token = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    body: new URLSearchParams({
+      client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, code, redirect_uri: redirectUri, code_verifier: verifier,
+      grant_type: 'authorization_code',
+    }),
+  }).then(r => r.json() as Promise<{ id_token?: string }>)
+  // The ID token comes straight from Google's token endpoint over TLS, so its signature needs no check (OpenID Connect
+  // Core 3.1.3.7); its issuer, audience and expiry still do.
+  const part = token.id_token?.split('.')[1]
+  if (!part) return null
+  const c = JSON.parse(atob(part.replaceAll('-', '+').replaceAll('_', '/'))) as { iss?: string; aud?: string; exp?: number; sub?: unknown }
+  const valid = ['https://accounts.google.com', 'accounts.google.com'].includes(c.iss ?? '') && c.aud === env.GOOGLE_CLIENT_ID
+    && Number(c.exp) * 1000 > Date.now() && typeof c.sub === 'string'
+  return valid ? (c.sub as string) : null
 }
 
 // The signed-in member's scrambled id; null for no cookie, a bad signature or an expired session.

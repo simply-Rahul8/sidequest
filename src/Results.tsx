@@ -10,7 +10,7 @@ import { personalize, type AiError } from './ai.ts'
 import { check, type AiPick, type Checked } from './check.ts'
 import { OwnAi, personalizeTask, type OwnMode, type Via } from './OwnAi.tsx'
 import { ShareTen } from './ShareTen.tsx'
-import type { Me } from './account.tsx'
+import { SignInLinks, type Me } from './account.tsx'
 import { Excerpt, QuestCard, REPO } from './QuestCard.tsx'
 import { readView, saveView } from './saved.ts'
 import { Icon, Questions, Segmented, narrow } from './ui.tsx'
@@ -119,7 +119,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
   const key = JSON.stringify([text, chips, [...off].sort(), [...buyers].sort()]) // sorted: the same edits in another order match
   const made = personal?.key === key ? personal : null
   const ai = keywordView ? null : made
-  const canAi = !!me?.ai && (me.signedIn || me.signInEnabled)
+  const canAi = !!me?.ai && (me.signedIn || me.signIn.length > 0)
   const refill = me?.signedIn ? new Date(me.refillsAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '5:30 AM'
   const estimate = Math.round(((Math.min(text.length, 8000) + 20 * 220 + 900) / 3 + 1500) / 100) * 100
 
@@ -302,7 +302,7 @@ export function Results({ quests, profile, onReset, me, onMe }: {
                   {aiState === 'running' ? 'Personalizing…' : 'Personalize with AI'}
                 </button>
                 <p className="small">
-                  Re-ranks your shortlist with reasons quoted from your profile. Free with GitHub sign-in; a run uses about{' '}
+                  Re-ranks your shortlist with reasons quoted from your profile. Free when you sign in; a run uses about{' '}
                   {estimate.toLocaleString('en-IN')} of your daily tokens. Or use {yourKey} or {anyChatbot}. Contact details are
                   removed before anything is sent.
                 </p>
@@ -320,8 +320,8 @@ export function Results({ quests, profile, onReset, me, onMe }: {
         )}
         {aiState === 'signin' && (
           <p className="note" role="status">
-            Sign in with GitHub for a free AI run, or use {yourKey} or {anyChatbot}. Your keyword matches stay as they are.{' '}
-            <a href="/auth/github">Sign in with GitHub</a>
+            Sign in for a free AI run, or use {yourKey} or {anyChatbot}. Your keyword matches stay as they are.{' '}
+            <SignInLinks me={me} />
           </p>
         )}
         {aiState === 'allowance' && (

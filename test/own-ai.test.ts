@@ -90,8 +90,14 @@ describe('own key: Gemini (E34)', () => {
     expect(sentBody(f)).toMatchObject({
       systemInstruction: { parts: [{ text: MESSAGES[0].content }] },
       contents: [{ role: 'user', parts: [{ text: MESSAGES[1].content }] }],
-      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA },
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: SCHEMA, thinkingConfig: { thinkingLevel: 'low' } },
     })
+  })
+
+  it("asks 3.8 Flash for low thinking and leaves Flash-Lite at Google's default", async () => {
+    const f = serve([200, { candidates: [{ content: { parts: [{ text: ANSWER }] }, finishReason: 'STOP' }] }])
+    await runWithKey('google', 'gemini-3.5-flash-lite', 'AIza-test', MESSAGES)
+    expect(sentBody(f).generationConfig).not.toHaveProperty('thinkingConfig')
   })
 
   it('names each failure plainly', async () => {

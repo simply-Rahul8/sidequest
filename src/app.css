@@ -79,9 +79,10 @@ mark {
   white-space: nowrap;
   cursor: pointer;
   transition: border-color 150ms var(--ease);
+  anchor-name: --account;
 }
 .nav .signin:hover, .account-btn:hover { border-color: var(--text-3); color: var(--text); }
-.account-btn { font-variant-numeric: tabular-nums; anchor-name: --account; }
+.account-btn { font-variant-numeric: tabular-nums; }
 .account-btn .icon { color: var(--text-3); }
 /* Fixed under the header; where anchor positioning exists, it lines up with the button instead. */
 .account-menu {

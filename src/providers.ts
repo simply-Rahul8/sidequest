@@ -4,7 +4,9 @@
 import { SCHEMA } from './prompt.ts'
 
 export type Provider = 'anthropic' | 'openai' | 'google'
-export type Model = { id: string; label: string; price: [number, number] } // $ per million input and output tokens
+type Thinking = 'low' | 'medium' | 'high'
+// price: $ per million input and output tokens; thinking: the Gemini 3.x thinking level asked for unless a task sets one.
+export type Model = { id: string; label: string; price: [number, number]; thinking?: Thinking }
 type Messages = { role: string; content: string }[]
 
 export const PROVIDERS: Record<Provider, { name: string; models: Model[] }> = {
@@ -27,7 +29,8 @@ export const PROVIDERS: Record<Provider, { name: string; models: Model[] }> = {
     name: 'Gemini',
     // Flash prices double on 1 Jan 2027; these are the new ones.
     models: [
-      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', price: [1.5, 7.5] },
+      // Low: on 4 personas (2027-01-02) the same picks as Google's default, medium, at 9.5 s a run instead of 164 s.
+      { id: 'gemini-3.8-flash', label: 'Gemini 3.8 Flash', price: [1.5, 7.5], thinking: 'low' },
       { id: 'gemini-3.5-flash-lite', label: 'Gemini 3.5 Flash-Lite', price: [0.3, 2.5] },
     ],
   },
@@ -51,8 +54,9 @@ export type KeyError = 'key' | 'credit' | 'rate' | 'model' | 'busy' | 'declined'
 export type KeyOutcome = { ok: true; result: string } | { ok: false; error: KeyError; detail?: string }
 // What a run asks for: the JSON shape, for long answers a progress callback, which also switches on streaming (E37), and
 // a signal the member can stop it with.
-export type Task = { schema: object; name: string; onProgress?: (chars: number) => void; signal?: AbortSignal }
-const PERSONALIZE: Task = { schema: SCHEMA, name: 'side_quests' }
+// thinking overrides the model's Gemini 3.x thinking level (the eval compares them).
+export type Task = { schema: object; name: string; onProgress?: (chars: number) => void; signal?: AbortSignal; thinking?: Thinking }
+export const PERSONALIZE: Task = { schema: SCHEMA, name: 'side_quests' }
 // A run gives up after 10 minutes. A Gemini launch kit took about 7 on a busy day (2026-12-30), so less would cut real answers.
 export const RUN_LIMIT_MS = 10 * 60_000
 
@@ -168,7 +172,8 @@ async function openai(model: string, key: string, messages: Messages, { schema, 
   return { ok: true, result: c?.message?.content ?? '' }
 }
 
-async function gemini(model: string, key: string, [system, user]: Messages, { schema, onProgress, signal }: Task): Promise<KeyOutcome> {
+async function gemini(model: string, key: string, [system, user]: Messages, { schema, onProgress, signal, thinking }: Task): Promise<KeyOutcome> {
+  const level = thinking ?? PROVIDERS.google.models.find(m => m.id === model)?.thinking
   // The key goes in a header, never in the URL (E32).
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:${onProgress ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
     method: 'POST',
@@ -177,7 +182,7 @@ async function gemini(model: string, key: string, [system, user]: Messages, { sc
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system.content }] },
       contents: [{ role: 'user', parts: [{ text: user.content }] }],
-      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: MAX_OUT },
+      generationConfig: { responseMimeType: 'application/json', responseJsonSchema: schema, maxOutputTokens: MAX_OUT, ...(level && { thinkingConfig: { thinkingLevel: level } }) },
     }),
   })
   let body
