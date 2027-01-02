@@ -47,11 +47,14 @@ export const keyOf = (raw: string) => raw.split(/[\s=:"'`,;]+/).find(t => detect
 // E36: the prompt at about 3 characters a token, plus the answer and the model's thinking.
 export const cost = (m: Model, promptChars: number, outTokens = 3000) => (Math.ceil(promptChars / 3) * m.price[0] + outTokens * m.price[1]) / 1e6
 
-export type KeyError = 'key' | 'credit' | 'rate' | 'model' | 'busy' | 'declined' | 'cut' | 'network' | 'other'
+export type KeyError = 'key' | 'credit' | 'rate' | 'model' | 'busy' | 'declined' | 'cut' | 'network' | 'slow' | 'stopped' | 'other'
 export type KeyOutcome = { ok: true; result: string } | { ok: false; error: KeyError; detail?: string }
-// What a run asks for: the JSON shape, and for long answers a progress callback, which also switches on streaming (E37).
-export type Task = { schema: object; name: string; onProgress?: (chars: number) => void }
+// What a run asks for: the JSON shape, for long answers a progress callback, which also switches on streaming (E37), and
+// a signal the member can stop it with.
+export type Task = { schema: object; name: string; onProgress?: (chars: number) => void; signal?: AbortSignal }
 const PERSONALIZE: Task = { schema: SCHEMA, name: 'side_quests' }
+// A run gives up after 10 minutes. A Gemini launch kit took about 7 on a busy day (2026-12-30), so less would cut real answers.
+export const RUN_LIMIT_MS = 10 * 60_000
 
 const MAX_OUT = 16000
 // E34: one plain reason per kind of failure, whichever provider it came from.
@@ -63,10 +66,18 @@ const failure = (status: number, credit: boolean, detail?: unknown): KeyOutcome 
 })
 
 export async function runWithKey(provider: Provider, model: string, key: string, messages: Messages, task = PERSONALIZE): Promise<KeyOutcome> {
+  const ctl = new AbortController()
+  const timer = setTimeout(() => ctl.abort(), RUN_LIMIT_MS)
+  const stop = () => ctl.abort()
+  task.signal?.addEventListener('abort', stop)
   try {
-    return await (provider === 'anthropic' ? claude : provider === 'openai' ? openai : gemini)(model, key, messages, task)
-  } catch {
-    return { ok: false, error: 'network' }
+    const out = await (provider === 'anthropic' ? claude : provider === 'openai' ? openai : gemini)(model, key, messages, { ...task, signal: ctl.signal })
+      .catch((): KeyOutcome => ({ ok: false, error: 'network' }))
+    // An aborted request fails as whatever the SDK or fetch makes of it; say which stop it was.
+    return !out.ok && ctl.signal.aborted ? { ok: false, error: task.signal?.aborted ? 'stopped' : 'slow' } : out
+  } finally {
+    clearTimeout(timer)
+    task.signal?.removeEventListener('abort', stop)
   }
 }
 
@@ -105,8 +116,8 @@ async function claude(model: string, key: string, messages: Messages, task: Task
   try {
     let chars = 0
     const msg = task.onProgress
-      ? await client.beta.messages.stream(params).on('text', d => task.onProgress!((chars += d.length))).finalMessage()
-      : await client.beta.messages.create(params)
+      ? await client.beta.messages.stream(params, { signal: task.signal }).on('text', d => task.onProgress!((chars += d.length))).finalMessage()
+      : await client.beta.messages.create(params, { signal: task.signal })
     if (msg.stop_reason === 'refusal') return { ok: false, error: 'declined' }
     if (msg.stop_reason === 'max_tokens') return { ok: false, error: 'cut' }
     // After a fallback, the answer is the text that follows the last hand-over.
@@ -121,9 +132,10 @@ async function claude(model: string, key: string, messages: Messages, task: Task
   }
 }
 
-async function openai(model: string, key: string, messages: Messages, { schema, name, onProgress }: Task): Promise<KeyOutcome> {
+async function openai(model: string, key: string, messages: Messages, { schema, name, onProgress, signal }: Task): Promise<KeyOutcome> {
   const res = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
+    signal,
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       model,
@@ -156,10 +168,11 @@ async function openai(model: string, key: string, messages: Messages, { schema, 
   return { ok: true, result: c?.message?.content ?? '' }
 }
 
-async function gemini(model: string, key: string, [system, user]: Messages, { schema, onProgress }: Task): Promise<KeyOutcome> {
+async function gemini(model: string, key: string, [system, user]: Messages, { schema, onProgress, signal }: Task): Promise<KeyOutcome> {
   // The key goes in a header, never in the URL (E32).
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:${onProgress ? 'streamGenerateContent?alt=sse' : 'generateContent'}`, {
     method: 'POST',
+    signal,
     headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: system.content }] },

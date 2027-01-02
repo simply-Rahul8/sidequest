@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PROVIDERS, cost, detect, keyOf, runWithKey } from '../src/providers.ts'
+import { PROVIDERS, RUN_LIMIT_MS, cost, detect, keyOf, runWithKey } from '../src/providers.ts'
 import { SCHEMA, brief, prompt, tagOf } from '../src/prompt.ts'
 import { PASTE_MAX, pastePrompt } from '../src/OwnAi.tsx'
 import { readReply } from '../src/check.ts'
@@ -157,6 +157,35 @@ describe('own key: Claude through the SDK (E34)', () => {
     expect(await opus()).toEqual({ ok: true, result: ANSWER })
     expect(sentHeaders(f, 1).get('anthropic-beta')).toBeNull()
     expect(sentBody(f, 1).fallbacks).toBeUndefined()
+  })
+})
+
+describe('own key: stopping a run', () => {
+  // A provider that never answers, until the request is aborted.
+  const hang = () => vi.stubGlobal('fetch', vi.fn((_url: unknown, init?: RequestInit) => new Promise<Response>((_, reject) =>
+    init?.signal?.addEventListener('abort', () => reject(new DOMException('The operation was aborted.', 'AbortError'))))))
+  const task = (signal?: AbortSignal) => ({ schema: SCHEMA, name: 'side_quests', signal })
+  afterEach(() => vi.useRealTimers())
+
+  it("says a member's stop was theirs, through fetch and through the SDK", async () => {
+    for (const [provider, model, key] of [['openai', 'gpt-6-luna', 'sk-test'], ['anthropic', 'claude-opus-5-5', 'sk-ant-test']] as const) {
+      hang()
+      const ctl = new AbortController()
+      const run = runWithKey(provider, model, key, MESSAGES, task(ctl.signal))
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalled())
+      ctl.abort()
+      expect(await run).toEqual({ ok: false, error: 'stopped' })
+    }
+  })
+
+  it(`gives up after ${RUN_LIMIT_MS / 60_000} minutes`, async () => {
+    vi.useFakeTimers()
+    hang()
+    const run = runWithKey('google', 'gemini-3.8-flash', 'AIza-test', MESSAGES, task())
+    await vi.advanceTimersByTimeAsync(RUN_LIMIT_MS - 1)
+    expect(vi.mocked(fetch).mock.calls[0][1]?.signal?.aborted).toBe(false)
+    await vi.advanceTimersByTimeAsync(1)
+    expect(await run).toEqual({ ok: false, error: 'slow' })
   })
 })
 

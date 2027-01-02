@@ -335,7 +335,9 @@ input.field, select.field { height: 36px; padding-block: 0; }
 .own-field { display: grid; gap: 6px; }
 .own-field > span { color: var(--text-2); font-size: 13px; }
 .own-field small { color: var(--text-3); font-size: 13px; }
-.own-actions { display: flex; align-items: center; gap: 16px; }
+.own-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+/* In a narrow panel the note goes under the button instead of into a thin column beside it. */
+.own-actions p { flex: 1 1 240px; }
 /* Plain block flow: only list items keep their step numbers. */
 .own-steps { margin: 0; padding-left: 20px; font-size: 14px; list-style: decimal; }
 .own-steps li + li { margin-top: 16px; }
@@ -435,7 +437,7 @@ input.field, select.field { height: 36px; padding-block: 0; }
   .foot { padding: 24px 16px; }
 }
 @media (max-width: 520px) {
-  .ai-bar, .own-actions { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .ai-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
   .own-ai { padding: 16px; }
   .nav { gap: 16px; }
   .nav .repo { display: none; }

@@ -1,10 +1,10 @@
 // Your own AI (E32-E39): a Claude, OpenAI or Gemini key used from this tab, or the prompt pasted into any chatbot. The
 // panel runs a task, either personalizing the 10 or one quest's launch kit (src/LaunchKit.tsx), and each task brings its check.
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { prepare, trim } from './ai.ts'
 import { check, readReply, type Checked } from './check.ts'
 import { SCHEMA, pasteable, prompt, type Brief } from './prompt.ts'
-import { PROVIDERS, cost, detect, keyOf, runWithKey, type KeyError } from './providers.ts'
+import { PROVIDERS, RUN_LIMIT_MS, cost, detect, keyOf, runWithKey, type KeyError } from './providers.ts'
 import { CopyButton, Segmented } from './ui.tsx'
 
 export type OwnMode = 'key' | 'paste'
@@ -31,9 +31,13 @@ const SAYS: Record<KeyError, (provider: string, model: string) => string> = {
   declined: (_, m) => `${m} declined this one. Try another model or provider.`,
   cut: () => 'The answer was cut off before it finished. Try again.',
   network: p => `Couldn't reach ${p}. Check your connection, or an extension that blocks requests.`,
+  slow: p => `${p} hadn't answered after ${RUN_LIMIT_MS / 60_000} minutes, so the run was stopped. Try again, or another model.`,
+  stopped: p => `Stopped. ${p} may still charge for this run.`,
   other: p => `${p} couldn't run this request.`,
 }
 const usd = (x: number) => (x < 0.01 ? 'under $0.01' : `about $${x.toFixed(2)}`)
+const clock = (secs: number) => `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+const SLOW_NOTE_SECS = 60
 // E32: the key lives in this tab's memory only, shared by the panels until the tab closes; never stored, never sent to SideQuest.
 let tabKey = ''
 // E39: a pasted prompt stays within 15,000 characters, so a long profile gives up its middle first.
@@ -73,6 +77,16 @@ export function OwnAi<T>({ mode, onMode, task, onDone }: {
   const [busy, setBusy] = useState(false)
   const [chars, setChars] = useState(0)
   const [error, setError] = useState('')
+  // The run's clock, from timestamps so a throttled background tab still shows the right time when it comes back.
+  const [started, setStarted] = useState(0)
+  const [now, setNow] = useState(0)
+  const stop = useRef<AbortController | null>(null)
+  useEffect(() => {
+    if (!busy) return
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [busy])
+  const secs = busy ? Math.max(0, Math.floor((now - started) / 1000)) : 0
   const id = useId() // a personalize panel and kit panels can be open together, each with its own radio group
   const key = keyOf(apiKey)
   const provider = detect(key)
@@ -83,10 +97,15 @@ export function OwnAi<T>({ mode, onMode, task, onDone }: {
 
   async function run() {
     if (!provider || !model) return
+    const t = Date.now()
+    setStarted(t)
+    setNow(t)
     setBusy(true)
     setError('')
     setChars(0)
-    const out = await runWithKey(provider, model.id, key, task.messages, { schema: task.schema, name: task.name, onProgress: task.stream ? setChars : undefined })
+    stop.current = new AbortController()
+    const out = await runWithKey(provider, model.id, key, task.messages,
+      { schema: task.schema, name: task.name, onProgress: task.stream ? setChars : undefined, signal: stop.current.signal })
     setBusy(false)
     if (!out.ok) return setError(SAYS[out.error](name, model.label) + (out.error === 'other' && out.detail ? ` It said: ${out.detail}` : ''))
     const r = task.read(out.result, false)
@@ -134,9 +153,14 @@ export function OwnAi<T>({ mode, onMode, task, onDone }: {
           )}
           <div className="own-actions">
             <button type="button" className="secondary" onClick={run} disabled={!model || busy}>
-              {busy ? (chars ? `${task.run[1]} about ${Math.round(chars / 6).toLocaleString('en-IN')} words so far` : task.run[1]) : task.run[0]}
+              {busy ? `${chars ? `${task.run[1]} about ${Math.round(chars / 6).toLocaleString('en-IN')} words so far` : task.run[1]} ${clock(secs)}` : task.run[0]}
             </button>
-            <p className="small">Your profile goes to {name || 'the provider'} too, with contact details removed.</p>
+            {busy && <button type="button" className="textlink" onClick={() => stop.current?.abort()}>Stop</button>}
+            <p className="small" role="status">
+              {busy && secs >= SLOW_NOTE_SECS
+                ? `Busy providers can take several minutes. Wait, or stop and try another model. It gives up after ${RUN_LIMIT_MS / 60_000} minutes.`
+                : `Your profile goes to ${name || 'the provider'} too, with contact details removed.`}
+            </p>
           </div>
         </>
       ) : (
